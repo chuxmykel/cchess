@@ -181,8 +181,8 @@ told the position and where pieces may go, and only
 `src/components/Board/` talks to it, so the board could be swapped by
 changing that one adapter.
 
-[CLAUDE.md](CLAUDE.md) has the full tour, module by module, with the
-project's conventions.
+[docs/architecture/](docs/architecture/) has the full tour, module by
+module, and [CLAUDE.md](CLAUDE.md) the project's conventions.
 
 ## Related repos
 
