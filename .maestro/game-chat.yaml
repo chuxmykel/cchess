@@ -8,7 +8,8 @@ tags:
 # and strangers only when both have chosen to.
 #
 # The game's aborted as soon as the message is in, before reading it: no
-# first move is played, and the server aborts a game itself 30s without
+# first move is played (the bot's idle - a rated game's colors are random,
+# so it may be white), and the server aborts a game itself 30s without
 # one - which the chat, on a slow emulator, outlasts. A game's chat stays
 # open after it ends, so the reading and replying come after.
 - runFlow: common/sign-in.yaml
@@ -28,7 +29,7 @@ tags:
 - runScript:
     file: common/bot-start.js
     env:
-      BOT_ARGS: "--user e2e_friend --color b --level easy --delay 500 --chat"
+      BOT_ARGS: "--user e2e_friend --idle --chat"
 - tapOn:
     id: "start-new-game-button"
     retryTapIfNoChange: true
