@@ -63,8 +63,12 @@ export type BoardColors = {
   dark: string;
   // The last move's two squares.
   lastMove: string;
-  // A move's dot, and the drag guide's circle.
+  // A move's dot.
   moveHint: string;
+  // A ring around it, for squares it wouldn't show on alone.
+  moveHintRing?: string;
+  // The circle under a dragged piece.
+  dragGuide: string;
   // The square a dragged piece came from.
   dragOrigin: string;
   // A king in danger's glow.

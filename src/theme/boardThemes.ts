@@ -1,7 +1,12 @@
 export interface BoardTheme {
   light: string;
   dark: string;
+  // Rings a legal move's dot, where the dark squares are too dark for it to
+  // show on its own.
+  moveHintRing?: string;
 }
+
+const LIGHT_RING = 'rgba(255, 255, 255, 0.75)';
 
 export type BoardThemeName =
   | 'stone'
@@ -25,6 +30,7 @@ export const BOARD_THEMES: Record<BoardThemeName, BoardTheme> = {
   slate: {
     light: '#e8e1cf',
     dark: '#5b6f8c',
+    moveHintRing: LIGHT_RING,
   },
   teal: {
     light: '#dce8e5',
@@ -53,6 +59,7 @@ export const BOARD_THEMES: Record<BoardThemeName, BoardTheme> = {
   test: {
     light: '#d0dff4',
     dark: '#4b648a',
+    moveHintRing: LIGHT_RING,
   },
 };
 

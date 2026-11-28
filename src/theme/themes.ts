@@ -121,8 +121,10 @@ export interface ThemeColors {
     // Fades the board under a card or menu drawn over it.
     veil: string;
     lastMove: string;
-    // A legal move's dot or ring, and the drop guide's circle.
+    // A legal move's dot.
     moveHint: string;
+    // The circle under a dragged piece.
+    dragGuide: string;
     // The held piece's own square while it's dragged.
     dragOrigin: string;
     // A king in check.
@@ -178,15 +180,16 @@ const scales = {
 // The same in both modes: they mean a chess side, or sit on the squares.
 const sharedBoardColors = {
   lastMove: 'rgba(155, 199, 0, 0.41)',
-  moveHint: 'rgba(70, 70, 70, 0.4)',
+  moveHint: 'rgba(0, 0, 0, 0.6)',
+  dragGuide: 'rgba(70, 70, 70, 0.4)',
   dragOrigin: 'rgba(255, 210, 60, 0.5)',
   premove: 'rgba(214, 64, 64, 0.5)',
   palette: '#dcdfe3',
   paletteIcon: '#4b4f55',
   arrows: [
-    'rgba(98, 153, 88, 0.62)',
-    'rgba(98, 153, 88, 0.42)',
-    'rgba(98, 153, 88, 0.3)',
+    'rgba(0, 80, 60, 0.85)',
+    'rgba(0, 80, 60, 0.65)',
+    'rgba(0, 80, 60, 0.5)',
   ],
   threatArrow: 'rgba(214, 96, 86, 0.58)',
 } as const;

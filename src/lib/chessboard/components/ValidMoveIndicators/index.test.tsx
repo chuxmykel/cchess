@@ -37,6 +37,25 @@ describe('ValidMoveIndicators', () => {
     expect(screen.getAllByTestId(/^valid-move-/)).toHaveLength(SQUARES.length);
   });
 
+  it('rings the dots when given a ring color, around the same dot', async () => {
+    const screen = await render(
+      <ValidMoveIndicators
+        pieceWidth={48}
+        orientation="w"
+        opacities={buildOpacities()}
+        color="grey"
+        ringColor="white"
+      />,
+    );
+
+    expect(screen.getByTestId('valid-move-e4')).toHaveStyle({
+      borderColor: 'white',
+      borderWidth: 2,
+      width: 20,
+      left: 14,
+    });
+  });
+
   it("wires each indicator's opacity to its own square's Animated.Value", async () => {
     const opacities = buildOpacities();
     opacities.e4.setValue(1);
