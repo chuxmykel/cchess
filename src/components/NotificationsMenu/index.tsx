@@ -124,7 +124,7 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
   },
   badgeText: {
-    color: t.colors.textOnAccent,
+    color: t.colors.onDanger,
     fontSize: t.fontSize.xs,
     fontWeight: t.fontWeight.bold,
   },

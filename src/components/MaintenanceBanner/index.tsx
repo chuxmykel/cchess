@@ -69,7 +69,7 @@ const MaintenanceBanner: React.FC<MaintenanceBannerProps> = ({ startsAt }) => {
         accessibilityRole="alert"
         accessibilityLabel={label}
       >
-        <Icon name="wrench-clock" size={18} color={colors.textOnAccent} />
+        <Icon name="wrench-clock" size={18} color={colors.onDanger} />
         <Text
           style={styles.text}
           numberOfLines={1}
@@ -86,7 +86,7 @@ const MaintenanceBanner: React.FC<MaintenanceBannerProps> = ({ startsAt }) => {
         accessibilityLabel="Dismiss"
         testID="maintenance-banner-dismiss"
       >
-        <Icon name="close" size={20} color={colors.textOnAccent} />
+        <Icon name="close" size={20} color={colors.onDanger} />
       </Pressable>
     </View>
   );
@@ -115,7 +115,7 @@ const useStyles = makeStyles((t) => ({
   },
   text: {
     flexShrink: 1,
-    color: t.colors.textOnAccent,
+    color: t.colors.onDanger,
     fontSize: t.fontSize.sm,
     fontWeight: t.fontWeight.semibold,
   },

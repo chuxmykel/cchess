@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import Avatar from '../Avatar';
 import Icon from '../Icon';
-import { makeStyles, useTheme } from '../../theme';
+import { makeStyles, textOn, useTheme } from '../../theme';
 
 /** Whether someone's around: online, in a game, or neither. */
 export type Presence = 'online' | 'playing' | null;
@@ -52,7 +52,7 @@ const PresenceAvatar: React.FC<PresenceAvatarProps> = ({
             <Icon
               name="chess-knight"
               size={badge - 6}
-              color={colors.textOnAccent}
+              color={textOn(colors.success)}
             />
           )}
         </View>
@@ -72,6 +72,6 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
     borderWidth: 2,
     borderColor: t.colors.background,
-    backgroundColor: t.colors.accent,
+    backgroundColor: t.colors.success,
   },
 }));

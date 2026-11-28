@@ -31,7 +31,7 @@ const VerifyEmail: React.FC<VerifyEmailProps> = ({ navigation, route }) => {
                 : 'alert-circle-outline'
             }
             size={48}
-            color={state.status === 'verified' ? colors.accent : colors.danger}
+            color={state.status === 'verified' ? colors.success : colors.danger}
           />
           <Text style={styles.text} testID="verify-email-result">
             {state.status === 'verified'

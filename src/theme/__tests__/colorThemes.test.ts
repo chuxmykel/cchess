@@ -1,16 +1,9 @@
+import { contrast } from '../contrast';
 import { COLOR_THEMES, ColorThemeName, ThemeMode } from '../themes';
 
-// WCAG's contrast between two six-digit hex colors.
-function luminance(hex: string): number {
-  const [r, g, b] = [1, 3, 5].map((i) => {
-    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-function contrast(a: string, b: string): number {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
+// Classic writes white short.
+function sixDigit(hex: string): string {
+  return hex.length === 4 ? hex.replace(/[^#]/g, '$&$&') : hex;
 }
 
 const NEW_THEMES: ColorThemeName[] = ['brass', 'vermilion', 'teal', 'violet'];
@@ -43,3 +36,52 @@ describe.each(NEW_THEMES)('the %s color theme', (name) => {
     );
   });
 });
+
+// Colors that say how something went, in every theme, Classic's too: read on
+// the page and on its cards.
+describe.each([...NEW_THEMES, 'classic' as const])(
+  "the %s color theme's status colors",
+  (name) => {
+    it('read on light mode grounds', () => {
+      const { colors } = COLOR_THEMES[name].light;
+      const statuses = [
+        colors.danger,
+        colors.success,
+        colors.warning,
+        colors.link,
+        colors.ratingUp,
+        colors.ratingDown,
+        colors.ratingEven,
+        colors.results.win,
+        colors.results.draw,
+        colors.results.loss,
+      ];
+      for (const ground of [colors.background, colors.surface]) {
+        for (const status of statuses) {
+          expect(contrast(status, sixDigit(ground))).toBeGreaterThanOrEqual(
+            4.5,
+          );
+        }
+      }
+    });
+
+    it.each(MODES)(
+      'show a low clock on the running clock in %s mode',
+      (mode) => {
+        const { colors } = COLOR_THEMES[name][mode];
+        expect(
+          contrast(colors.danger, colors.accentSoft),
+        ).toBeGreaterThanOrEqual(4.5);
+      },
+    );
+
+    it.each(MODES)('read on a danger fill in %s mode', (mode) => {
+      const { colors } = COLOR_THEMES[name][mode];
+      for (const fill of [colors.danger, colors.badge]) {
+        expect(
+          contrast(sixDigit(colors.onDanger), fill),
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    });
+  },
+);

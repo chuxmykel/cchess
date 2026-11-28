@@ -93,7 +93,10 @@ const HomeTabs: React.FC = () => {
             />
           ),
           tabBarBadge: unreadBadge(unreadByUserId),
-          tabBarBadgeStyle: { backgroundColor: colors.danger },
+          tabBarBadgeStyle: {
+            backgroundColor: colors.badge,
+            color: colors.onDanger,
+          },
           tabBarButtonTestID: 'messages-tab',
         }}
       />
