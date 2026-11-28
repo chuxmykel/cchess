@@ -50,6 +50,14 @@ describe('Avatar', () => {
     });
   });
 
+  it("writes the initials in what reads on the player's color", async () => {
+    const dark = await render(<Avatar name="Ann" color="#3A3A3A" />);
+    expect(dark.getByText('A')).toHaveStyle({ color: '#ffffff' });
+
+    const light = await render(<Avatar name="Bea" color="#F5A623" />);
+    expect(light.getByText('B')).toHaveStyle({ color: '#1a1a1a' });
+  });
+
   it('lifts the initials when asked', async () => {
     const screen = await render(<Avatar name="Ada" raiseInitials={6} />);
 
