@@ -19,6 +19,11 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
   chosen colors a mode (`Palette`, `themeFrom`), keeping Classic's colors
   that mean something - on the board, in a review, a chart.
   `lightTheme`/`darkTheme` are the default theme's.
+  What says how something went (`danger`, `success`, `warning`, `results`,
+  the rating changes) reads at 4.5:1 on light mode's page and cards, checked
+  by `colorThemes.test.ts`; a palette sets its own `danger` where the shared
+  one would read as its accent. Text on a danger fill or a badge is
+  `onDanger`, and an online dot is `success`.
   `boardThemes.ts`: the boards' square colors, chosen apart from the mode;
   picking a color theme switches to its own board
   (`constants/appearance.ts`' `COLOR_THEME_OPTIONS`), which can still be
