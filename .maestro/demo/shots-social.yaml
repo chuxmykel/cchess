@@ -25,6 +25,7 @@ tags:
     file: ../common/typed.yaml
     env:
       FIELD: "message-input"
+      INPUT: "Look at this finish!"
       TEXT: "Look at this finish!"
 - tapOn:
     id: "send-message-button"

@@ -16,6 +16,7 @@ appId: ${APP_ID}
     file: typed.yaml
     env:
       FIELD: "username-or-email-input"
+      INPUT: "${USERNAME || 'e2e_main'}"
       TEXT: "${USERNAME || 'e2e_main'}"
 - tapOn:
     id: "password-input"
@@ -24,6 +25,7 @@ appId: ${APP_ID}
     file: typed.yaml
     env:
       FIELD: "password-input"
+      INPUT: "password"
       TEXT: "•{8}"
 - runFlow: dismiss-keyboard.yaml
 - tapOn:

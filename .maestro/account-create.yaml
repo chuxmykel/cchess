@@ -33,6 +33,7 @@ tags:
     file: common/typed.yaml
     env:
       FIELD: "email-input"
+      INPUT: "${output.username + '@e2e.cchess.test'}"
       TEXT: ".+@e2e\\.cchess\\.test"
 - tapOn:
     id: "password-input"
@@ -41,6 +42,7 @@ tags:
     file: common/typed.yaml
     env:
       FIELD: "password-input"
+      INPUT: "password"
       TEXT: "•{8}"
 - runFlow: common/dismiss-keyboard.yaml
 - tapOn:

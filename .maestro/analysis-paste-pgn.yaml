@@ -15,6 +15,7 @@ appId: ${APP_ID}
     file: common/typed.yaml
     env:
       FIELD: "paste-game-input"
+      INPUT: "1. e4 e5 2. Nf3 Nc6 3. Bb5"
       TEXT: "1. e4 e5 2. Nf3 Nc6 3. Bb5"
 # Analyse is pinned above the keyboard, so there's no closing it first -
 # on Android that's a back press, which leaves the screen when no

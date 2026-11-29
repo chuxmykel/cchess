@@ -19,6 +19,7 @@ tags:
     file: common/typed.yaml
     env:
       FIELD: "message-input"
+      INPUT: "Hello from the e2e suite"
       TEXT: "Hello from the e2e suite"
 - tapOn:
     id: "send-message-button"

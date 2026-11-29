@@ -20,6 +20,7 @@ tags:
     file: common/typed.yaml
     env:
       FIELD: "paste-game-input"
+      INPUT: '[White "Ann"] [Black "Bo"] 1. e4 e5 2. Ba6 bxa6 0-1'
       TEXT: ".*bxa6 0-1"
 # Analyse is pinned above the keyboard, so there's no closing it first -
 # on Android that's a back press, which leaves the screen when no

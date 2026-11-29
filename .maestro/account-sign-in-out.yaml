@@ -15,6 +15,7 @@ tags:
     file: common/typed.yaml
     env:
       FIELD: "username-or-email-input"
+      INPUT: "e2e_main"
       TEXT: "e2e_main"
 - tapOn:
     id: "password-input"
@@ -23,6 +24,7 @@ tags:
     file: common/typed.yaml
     env:
       FIELD: "password-input"
+      INPUT: "not-the-password"
       TEXT: "•{16}"
 - runFlow: common/dismiss-keyboard.yaml
 - tapOn:
