@@ -66,10 +66,11 @@ OPTIONS
               Default: hard.
 
        --color w|b
-              The color the bot asks for when it seeks or challenges - the
-              server pairs it only with a seek that wants the other color
-              (or doesn't mind), and gives it that color. --color w makes
-              the app play black. Rematches swap colors, as usual, and a
+              The color the bot asks for when it seeks or challenges, in a
+              casual game only (--casual or --guest): a rated game's colors
+              are random. The server pairs it only with a seek that wants
+              the other color (or doesn't mind), and gives it that color.
+              --color w makes the app play black. Rematches swap colors, as usual, and a
               challenge from the app plays the colors the app chose.
 
        --user USERNAME
@@ -139,7 +140,7 @@ EXAMPLES
               npm run opponent
 
        Make the app play black:
-              npm run opponent -- --color w
+              npm run opponent -- --casual --color w
 
        A quick casual 3+2 opponent:
               npm run opponent -- --casual --time 3+2 --delay 300
@@ -236,6 +237,12 @@ if (args.user && args.guest) {
 const username = args.user ?? DEFAULT_USER;
 if (args.color && !['w', 'b'].includes(args.color)) {
   console.error('--color must be "w" or "b"');
+  process.exit(1);
+}
+if (args.color && !args.guest && !args.casual) {
+  console.error(
+    "--color needs --casual or --guest: a rated game's colors are random",
+  );
   process.exit(1);
 }
 if (

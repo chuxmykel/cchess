@@ -10,11 +10,11 @@ tags:
 - runScript:
     file: common/bot-start.js
     env:
-      BOT_ARGS: "--user e2e_friend --color w --level easy --delay 3000"
+      BOT_ARGS: "--user e2e_friend --casual --color w --level easy --delay 3000"
 - runScript:
     file: common/bot-start.js
     env:
-      BOT_ARGS: "--user bot_1 --color b --level easy --delay 3000"
+      BOT_ARGS: "--user bot_1 --casual --color b --level easy --delay 3000"
 - extendedWaitUntil:
     visible:
       id: "friend-watch-.*"

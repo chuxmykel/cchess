@@ -147,7 +147,7 @@ exit status. Run it in the background (it stays alive for the whole
 game):
 
 ```bash
-nohup npm run opponent --silent -- --color w > /tmp/opponent.log 2>&1 &
+nohup npm run opponent --silent -- --casual --color w > /tmp/opponent.log 2>&1 &
 ```
 
 - `--guest` - play as a fresh guest instead of an account.
@@ -184,7 +184,8 @@ nohup npm run opponent --silent -- --color w > /tmp/opponent.log 2>&1 &
   at `--time`, rated unless `--casual`. The challenge expires after 2
   minutes; start the bot again for another.
 - `--color w|b` - the color the **bot** asks for in its seek or
-  challenge; the server gives it that color, pairing a seek only with one
+  challenge, with `--casual` or `--guest` only (a rated game's colors are
+  random, and the server refuses any other); the server gives it that color, pairing a seek only with one
   that wants the other color or doesn't mind. So `--color w` means "make
   the app play black" - first time, no retrying. (The app's own seek
   should leave "Play as" on Random, or pick the other color.) Rematches
