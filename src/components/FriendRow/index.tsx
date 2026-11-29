@@ -87,7 +87,7 @@ const useStyles = makeStyles((t) => ({
     borderRadius: t.radius.sm,
     borderWidth: 2,
     borderColor: t.colors.background,
-    backgroundColor: t.colors.accent,
+    backgroundColor: t.colors.success,
   },
   details: {
     flex: 1,

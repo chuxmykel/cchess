@@ -46,6 +46,6 @@ const useStyles = makeStyles((t) => ({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: t.colors.accent,
+    backgroundColor: t.colors.success,
   },
 }));

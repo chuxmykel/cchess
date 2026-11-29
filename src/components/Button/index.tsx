@@ -5,12 +5,10 @@ import { makeStyles, ThemeColors, useTheme } from '../../theme';
 
 type ButtonVariant = 'primary' | 'outline' | 'text' | 'danger';
 
-// A variant's label and icon color: white on the accent (or the danger
-// color), else the accent.
+// A variant's label and icon color: what reads on its fill, else the accent.
 function variantColor(colors: ThemeColors, variant: ButtonVariant): string {
-  return variant === 'primary' || variant === 'danger'
-    ? colors.textOnAccent
-    : colors.accent;
+  if (variant === 'primary') return colors.textOnAccent;
+  return variant === 'danger' ? colors.onDanger : colors.accent;
 }
 
 interface ButtonProps {

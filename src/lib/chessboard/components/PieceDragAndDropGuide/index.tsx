@@ -7,7 +7,7 @@ interface PieceDragAndDropGuideProps {
   boardWidth: number;
   squareWidth: number;
   guide: DragGuide;
-  colors: { moveHint: string; dragOrigin: string };
+  colors: { dragGuide: string; dragOrigin: string };
 }
 
 // How wide the guide's circle is, in squares - as on lichess.
@@ -68,7 +68,7 @@ const PieceDragAndDropGuide: React.FC<PieceDragAndDropGuideProps> = ({
             borderRadius: dragGuideDiameter / 2,
             top: offsetToCenter,
             left: offsetToCenter,
-            backgroundColor: colors.moveHint,
+            backgroundColor: colors.dragGuide,
           },
           animatedStyle,
         ]}

@@ -22,7 +22,7 @@ describe('PieceDragAndDropGuide', () => {
         boardWidth={boardWidth}
         squareWidth={squareWidth}
         guide={guide}
-        colors={{ moveHint: 'grey', dragOrigin: 'yellow' }}
+        colors={{ dragGuide: 'grey', dragOrigin: 'yellow' }}
       />,
     );
     return {

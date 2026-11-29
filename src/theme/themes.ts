@@ -66,6 +66,8 @@ export interface ThemeColors {
   link: string;
 
   danger: string;
+  // Text and icons on a danger fill, or on `badge`.
+  onDanger: string;
   success: string;
   warning: string;
   // An unread count's dot.
@@ -119,8 +121,10 @@ export interface ThemeColors {
     // Fades the board under a card or menu drawn over it.
     veil: string;
     lastMove: string;
-    // A legal move's dot or ring, and the drop guide's circle.
+    // A legal move's dot.
     moveHint: string;
+    // The circle under a dragged piece.
+    dragGuide: string;
     // The held piece's own square while it's dragged.
     dragOrigin: string;
     // A king in check.
@@ -176,15 +180,16 @@ const scales = {
 // The same in both modes: they mean a chess side, or sit on the squares.
 const sharedBoardColors = {
   lastMove: 'rgba(155, 199, 0, 0.41)',
-  moveHint: 'rgba(70, 70, 70, 0.4)',
+  moveHint: 'rgba(0, 0, 0, 0.6)',
+  dragGuide: 'rgba(70, 70, 70, 0.4)',
   dragOrigin: 'rgba(255, 210, 60, 0.5)',
   premove: 'rgba(214, 64, 64, 0.5)',
   palette: '#dcdfe3',
   paletteIcon: '#4b4f55',
   arrows: [
-    'rgba(98, 153, 88, 0.62)',
-    'rgba(98, 153, 88, 0.42)',
-    'rgba(98, 153, 88, 0.3)',
+    'rgba(0, 80, 60, 0.85)',
+    'rgba(0, 80, 60, 0.65)',
+    'rgba(0, 80, 60, 0.5)',
   ],
   threatArrow: 'rgba(214, 96, 86, 0.58)',
 } as const;
@@ -246,12 +251,13 @@ const classicLightTheme: Theme = {
     pieceChoiceLabel: '#888',
     pieceChoiceLabelSelected: '#769656',
     accentText: '#2f6f3e',
-    link: '#2a7ae2',
+    link: '#1a63c4',
 
-    danger: '#e53935',
-    success: '#4caf50',
-    warning: '#c99a1c',
-    badge: '#e53935',
+    danger: '#b3162f',
+    onDanger: '#fff',
+    success: '#2c7a30',
+    warning: '#8a6500',
+    badge: '#b3162f',
     countPill: 'rgba(120, 120, 128, 0.2)',
     switchThumb: '#ffffff',
     presenceOffline: '#bbb',
@@ -265,10 +271,10 @@ const classicLightTheme: Theme = {
     onOverlay: 'rgba(255, 255, 255, 0.85)',
     shadow: '#000',
 
-    ratingUp: '#4caf50',
-    ratingDown: '#e53935',
-    ratingEven: '#888',
-    results: { win: '#5a9e2f', draw: '#c99a1c', loss: '#c8402a' },
+    ratingUp: '#2c7a30',
+    ratingDown: '#b3162f',
+    ratingEven: '#6a6a6a',
+    results: { win: '#3c7a14', draw: '#8a6500', loss: '#b93a25' },
     gameType: {
       bullet: '#F5A623',
       blitz: '#E8601C',
@@ -339,10 +345,11 @@ const classicDarkTheme: Theme = {
     accentText: '#9cc37a',
     link: '#5b9cf0',
 
-    danger: '#ef5350',
+    danger: '#ff8583',
+    onDanger: '#1c0a0a',
     success: '#66bb6a',
     warning: '#d6a930',
-    badge: '#e53935',
+    badge: '#ff8583',
     countPill: 'rgba(120, 120, 128, 0.2)',
     switchThumb: '#ffffff',
     presenceOffline: '#6d6a65',
@@ -414,6 +421,8 @@ interface Palette {
   // The accent as text, dark (or light) enough to read on the background.
   accentText: string;
   accentSubtle: string;
+  // Where Classic's would read as the accent.
+  danger?: string;
   // The last move's squares, drawn see-through over the board.
   lastMove: string;
   // The logo: its tile and its two squares.
@@ -480,6 +489,8 @@ function themeFrom(base: Theme, p: Palette): Theme {
         : p.accentSubtle,
       pieceChoiceLabelSelected: p.accentText,
       accentText: p.accentText,
+      danger: p.danger ?? colors.danger,
+      badge: p.danger ?? colors.badge,
       inverseSurface: dark ? p.text : colors.inverseSurface,
       inverseText: dark ? p.background : colors.inverseText,
       chart: {
@@ -561,6 +572,7 @@ const PALETTES: Record<
       textOnAccent: '#1a0e08',
       accentText: '#f08a66',
       accentSubtle: '#3a2a22',
+      danger: '#ff6b81',
       lastMove: '#e8673f',
       logo: { tile: '#e8673f', squares: '#191613' },
     },

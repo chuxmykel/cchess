@@ -28,6 +28,7 @@ const COLORS = {
   dark: 'black',
   lastMove: 'yellow',
   moveHint: 'grey',
+  dragGuide: 'grey',
   dragOrigin: 'orange',
   check: 'red',
   premove: 'purple',

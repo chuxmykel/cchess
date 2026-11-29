@@ -160,7 +160,7 @@ const useStyles = makeStyles((t) => ({
     borderRadius: 7,
     borderWidth: 2,
     borderColor: t.colors.background,
-    backgroundColor: t.colors.accent,
+    backgroundColor: t.colors.success,
   },
   addCircle: {
     width: 56,

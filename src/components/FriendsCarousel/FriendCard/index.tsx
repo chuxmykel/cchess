@@ -79,7 +79,7 @@ const FriendCard: React.FC<FriendCardProps> = ({
       </Text>
       {unreadCount > 0 && (
         <View style={styles.unread} testID={`friend-unread-${friend.id}`}>
-          <Icon name="message-text" size={12} color={colors.textOnAccent} />
+          <Icon name="message-text" size={12} color={colors.onDanger} />
           <Text style={styles.unreadText}>{unreadCount}</Text>
         </View>
       )}
@@ -125,7 +125,7 @@ export const useFriendCardStyles = makeStyles((t) => ({
     borderRadius: 6,
     borderWidth: 2,
     borderColor: t.colors.surface,
-    backgroundColor: t.colors.accent,
+    backgroundColor: t.colors.success,
   },
   name: {
     color: t.colors.text,
@@ -153,7 +153,7 @@ export const useFriendCardStyles = makeStyles((t) => ({
     backgroundColor: t.colors.badge,
   },
   unreadText: {
-    color: t.colors.textOnAccent,
+    color: t.colors.onDanger,
     fontSize: t.fontSize.xs,
     fontWeight: t.fontWeight.bold,
   },

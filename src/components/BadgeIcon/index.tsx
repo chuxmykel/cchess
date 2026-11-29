@@ -48,7 +48,7 @@ export function badgeColor(kind: GameBadgeKind, colors: ThemeColors): string {
   return [
     colors.success,
     colors.moveClass.brilliant,
-    colors.danger,
+    colors.moveClass.blunder,
     colors.accent,
     colors.warning,
     colors.moveClass.great,

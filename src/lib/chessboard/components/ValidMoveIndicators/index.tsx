@@ -9,6 +9,7 @@ interface ValidMoveIndicatorsProps {
   orientation: Color;
   opacities: Record<Square, Animated.Value>;
   color: string;
+  ringColor?: string;
 }
 
 const ValidMoveIndicators: React.FC<ValidMoveIndicatorsProps> = ({
@@ -16,6 +17,7 @@ const ValidMoveIndicators: React.FC<ValidMoveIndicatorsProps> = ({
   orientation,
   opacities,
   color,
+  ringColor,
 }) => (
   <>
     {SQUARES.map((square) => (
@@ -26,6 +28,7 @@ const ValidMoveIndicators: React.FC<ValidMoveIndicatorsProps> = ({
         squareWidth={pieceWidth}
         opacity={opacities[square]}
         color={color}
+        ringColor={ringColor}
       />
     ))}
   </>

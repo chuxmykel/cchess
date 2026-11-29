@@ -391,6 +391,7 @@ const BoardCore = memo(function BoardCore({
             orientation={orientation}
             opacities={validMoveIndicators.opacities}
             color={colors.moveHint}
+            ringColor={colors.moveHintRing}
           />
         </>
       )}

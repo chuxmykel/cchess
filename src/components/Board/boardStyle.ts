@@ -16,6 +16,8 @@ export function useChessboardColors(): BoardColors {
       dark: squares.dark,
       lastMove: board.lastMove,
       moveHint: board.moveHint,
+      moveHintRing: squares.moveHintRing,
+      dragGuide: board.dragGuide,
       dragOrigin: board.dragOrigin,
       check: board.check,
       premove: board.premove,

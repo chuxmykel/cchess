@@ -1,7 +1,7 @@
 import { View, Text, Image } from 'react-native';
 
 import Icon from '../Icon';
-import { makeStyles, useTheme } from '../../theme';
+import { makeStyles, textOn, useTheme } from '../../theme';
 
 interface AvatarProps {
   size?: number;
@@ -34,6 +34,7 @@ const Avatar: React.FC<AvatarProps> = ({
 }) => {
   const styles = useStyles();
   const { colors } = useTheme();
+  const onColor = color ? textOn(color) : colors.textOnAccent;
 
   const dimensions = {
     width: size,
@@ -65,6 +66,7 @@ const Avatar: React.FC<AvatarProps> = ({
         <Text
           style={[
             styles.initials,
+            { color: onColor },
             { fontSize: size * 0.4 },
             raiseInitials > 0 && {
               transform: [{ translateY: -raiseInitials }],
@@ -77,7 +79,7 @@ const Avatar: React.FC<AvatarProps> = ({
         <Icon
           name="account"
           size={size * 0.6}
-          color={colors.textOnAccent}
+          color={onColor}
           testID="avatar-guest-icon"
         />
       )}
@@ -97,7 +99,6 @@ const useStyles = makeStyles((t) => ({
     alignItems: 'center',
   },
   initials: {
-    color: t.colors.textOnAccent,
     fontWeight: t.fontWeight.semibold,
   },
 }));

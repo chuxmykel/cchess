@@ -2,11 +2,14 @@ import { Animated, StyleSheet } from 'react-native';
 
 import { Point } from '../../../types';
 
+const RING_WIDTH = 2;
+
 interface ValidMoveIndicatorProps {
   position: Point;
   squareWidth: number;
   opacity: Animated.Value;
   color: string;
+  ringColor?: string;
   testID?: string;
 }
 
@@ -15,10 +18,13 @@ const ValidMoveIndicator: React.FC<ValidMoveIndicatorProps> = ({
   squareWidth,
   opacity,
   color,
+  ringColor,
   testID,
 }) => {
-  const indicatorDiameter = squareWidth / 3;
-  const offsetToCenter = indicatorDiameter;
+  // The ring goes around the dot, rather than into it.
+  const ringWidth = ringColor ? RING_WIDTH : 0;
+  const indicatorDiameter = squareWidth / 3 + ringWidth * 2;
+  const offsetToCenter = (squareWidth - indicatorDiameter) / 2;
   return (
     <Animated.View
       pointerEvents="none"
@@ -26,6 +32,8 @@ const ValidMoveIndicator: React.FC<ValidMoveIndicatorProps> = ({
       style={{
         ...styles.container,
         backgroundColor: color,
+        borderColor: ringColor,
+        borderWidth: ringWidth,
         borderRadius: indicatorDiameter / 2,
         top: offsetToCenter,
         left: offsetToCenter,

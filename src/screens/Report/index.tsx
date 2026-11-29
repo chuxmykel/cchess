@@ -77,7 +77,7 @@ const Report: React.FC<ReportProps> = ({ navigation, route }) => {
   if (isSent) {
     return (
       <View style={styles.sent} testID="report-sent">
-        <Icon name="check-circle-outline" size={48} color={colors.accent} />
+        <Icon name="check-circle-outline" size={48} color={colors.success} />
         <Text style={styles.sentTitle}>Thanks for telling us</Text>
         <Text style={styles.text}>
           We&apos;ll look into it. You can also block {target.displayName}, so
