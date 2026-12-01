@@ -5,9 +5,11 @@ tags:
 # Signing in with a wrong password says why, and leaves the form; the right
 # one signs in. Signing out, from the Menu, is back to a guest.
 - runFlow: common/launch-fresh.yaml
-- tapOn:
-    id: "sign-in-button"
-    retryTapIfNoChange: true
+- runFlow:
+    file: common/tap-to-open.yaml
+    env:
+      BUTTON: "sign-in-button"
+      SCREEN: "sign-in-screen"
 - tapOn:
     id: "username-or-email-input"
 - inputText: "e2e_main"
@@ -15,6 +17,7 @@ tags:
     file: common/typed.yaml
     env:
       FIELD: "username-or-email-input"
+      INPUT: "e2e_main"
       TEXT: "e2e_main"
 - tapOn:
     id: "password-input"
@@ -23,7 +26,8 @@ tags:
     file: common/typed.yaml
     env:
       FIELD: "password-input"
-      TEXT: "•{16}"
+      INPUT: "not-the-password"
+      TEXT: "•{16}|(?-i:not-the-password)"
 - runFlow: common/dismiss-keyboard.yaml
 - tapOn:
     id: "account-form-submit"

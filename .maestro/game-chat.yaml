@@ -68,6 +68,7 @@ tags:
     file: common/typed.yaml
     env:
       FIELD: "chat-input"
+      INPUT: "Thanks, you too"
       TEXT: "Thanks, you too"
 - tapOn:
     id: "chat-send-button"

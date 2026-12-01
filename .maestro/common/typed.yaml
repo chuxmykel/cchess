@@ -1,14 +1,37 @@
 appId: ${APP_ID}
 ---
 # Waits for what inputText typed to have reached the field (FIELD, its
-# testID) - TEXT, a regex of it; a password's dots, `•{8}`. On a slow
-# simulator (CI's) inputText returns while the keystrokes are still going
-# in, and a Send or Sign in tapped then takes part of it. Bounded and
+# testID) - TEXT, a regex of it. A password's is its dots or, as iOS at
+# times reports it, the text itself: `•{8}|(?-i:password)`, in its own case,
+# or the field's label, "Password", would match. On a slow simulator (CI's)
+# inputText returns while the keystrokes are still going in, and a Send or
+# Sign in tapped then takes part of it. Some can be dropped altogether, or
+# the caret moved halfway through: what's there is then erased and INPUT,
+# the text itself, typed again. The field must have been empty. Bounded and
 # optional: should a platform report the field's text otherwise, it only
-# waits that long.
+# takes that long.
 - extendedWaitUntil:
     visible:
       id: ${FIELD}
       text: ${TEXT}
     timeout: 8000
     optional: true
+- repeat:
+    while:
+      notVisible:
+        id: ${FIELD}
+        text: ${TEXT}
+    times: 2
+    commands:
+      # The caret to the end of the text: erasing takes what's before it.
+      - tapOn:
+          id: ${FIELD}
+          point: "95%,90%"
+      - eraseText: 60
+      - inputText: ${INPUT}
+      - extendedWaitUntil:
+          visible:
+            id: ${FIELD}
+            text: ${TEXT}
+          timeout: 8000
+          optional: true

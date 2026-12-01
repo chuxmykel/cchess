@@ -1,0 +1,23 @@
+appId: ${APP_ID}
+---
+# Taps BUTTON, until SCREEN (both testIDs) shows. For a flow's first tap on
+# Home: on a slow simulator (CI's) it can go missing while Home loads - and
+# Home changing as it does is enough for retryTapIfNoChange to take the tap
+# as having worked. A slow screen isn't tapped for twice: each tap has its
+# wait, and BUTTON is gone once SCREEN is open.
+- repeat:
+    while:
+      notVisible:
+        id: ${SCREEN}
+    times: 3
+    commands:
+      - tapOn:
+          id: ${BUTTON}
+          optional: true
+      - extendedWaitUntil:
+          visible:
+            id: ${SCREEN}
+          timeout: 10000
+          optional: true
+- assertVisible:
+    id: ${SCREEN}

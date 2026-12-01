@@ -17,6 +17,7 @@ tags:
     file: common/typed.yaml
     env:
       FIELD: "user-search-input"
+      INPUT: "bot_3"
       TEXT: "bot_3"
 - tapOn:
     id: "user-search-result-bot_3"

@@ -6,18 +6,19 @@ tags:
 # flagged as it's typed, a free one is accepted, and the new account is
 # signed in - the prompt gone. The terms have to be accepted first.
 - runFlow: common/launch-fresh.yaml
-- tapOn:
-    id: "create-account-button"
-    retryTapIfNoChange: true
-- assertVisible:
-    id: "create-account-screen"
+- runFlow:
+    file: common/tap-to-open.yaml
+    env:
+      BUTTON: "create-account-button"
+      SCREEN: "create-account-screen"
 - tapOn:
     id: "username-input"
 - inputText: "e2e_main"
+# Looked up by the backend - slow at times on a busy runner.
 - extendedWaitUntil:
     visible:
       id: "username-taken"
-    timeout: 10000
+    timeout: 30000
 - eraseText: 20
 # A name no run has used: the time, in base 36.
 - evalScript: ${output.username = 'new_' + Date.now().toString(36)}
@@ -25,7 +26,7 @@ tags:
 - extendedWaitUntil:
     visible:
       id: "username-available"
-    timeout: 10000
+    timeout: 30000
 - tapOn:
     id: "email-input"
 - inputText: ${output.username + '@e2e.cchess.test'}
@@ -33,6 +34,7 @@ tags:
     file: common/typed.yaml
     env:
       FIELD: "email-input"
+      INPUT: "${output.username + '@e2e.cchess.test'}"
       TEXT: ".+@e2e\\.cchess\\.test"
 - tapOn:
     id: "password-input"
@@ -41,7 +43,8 @@ tags:
     file: common/typed.yaml
     env:
       FIELD: "password-input"
-      TEXT: "•{8}"
+      INPUT: "password"
+      TEXT: "•{8}|(?-i:password)"
 - runFlow: common/dismiss-keyboard.yaml
 - tapOn:
     id: "accept-terms-checkbox"

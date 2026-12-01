@@ -36,6 +36,7 @@ tags:
     file: common/typed.yaml
     env:
       FIELD: "notes-input"
+      INPUT: "Play c4 next"
       TEXT: "Play c4 next"
 # Back, above the keyboard, closes it with the screen - no dismiss-keyboard,
 # whose back press on Android can close the screen too.

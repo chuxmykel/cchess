@@ -6,9 +6,11 @@ appId: ${APP_ID}
 # cchess-be's e2e-fixtures seeder says which. Every e2e account's password
 # is "password".
 - runFlow: launch-fresh.yaml
-- tapOn:
-    id: "sign-in-button"
-    retryTapIfNoChange: true
+- runFlow:
+    file: tap-to-open.yaml
+    env:
+      BUTTON: "sign-in-button"
+      SCREEN: "sign-in-screen"
 - tapOn:
     id: "username-or-email-input"
 - inputText: ${USERNAME || 'e2e_main'}
@@ -16,6 +18,7 @@ appId: ${APP_ID}
     file: typed.yaml
     env:
       FIELD: "username-or-email-input"
+      INPUT: "${USERNAME || 'e2e_main'}"
       TEXT: "${USERNAME || 'e2e_main'}"
 - tapOn:
     id: "password-input"
@@ -24,7 +27,8 @@ appId: ${APP_ID}
     file: typed.yaml
     env:
       FIELD: "password-input"
-      TEXT: "•{8}"
+      INPUT: "password"
+      TEXT: "•{8}|(?-i:password)"
 - runFlow: dismiss-keyboard.yaml
 - tapOn:
     id: "account-form-submit"

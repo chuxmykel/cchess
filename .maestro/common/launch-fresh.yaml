@@ -64,12 +64,18 @@ appId: ${APP_ID}
           commands:
             - tapOn: "Wait"
       # "Could not connect to development server": a busy runner's Metro
-      # took longer over the bundle than Expo Go waits. Ask again.
+      # took longer over the bundle than Expo Go waits. Ask again - by
+      # whichever button the screen has.
       - runFlow:
           when:
             visible: "Reload \\(⌘R\\)"
           commands:
             - tapOn: "Reload \\(⌘R\\)"
+      - runFlow:
+          when:
+            visible: "Try again"
+          commands:
+            - tapOn: "Try again"
 
 # Android's Expo Go can open its dev menu once the app has loaded, over
 # Home: give it a moment to, and close it. And a slow emulator can show a
