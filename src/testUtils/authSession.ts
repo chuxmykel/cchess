@@ -27,6 +27,7 @@ function makeActions(accessToken: string | null): AuthSessionActions {
         ? Promise.reject(new Error('There is no session to authorize with'))
         : request(accessToken),
     ),
+    retryLaunch: jest.fn(),
     signIn: jest.fn().mockResolvedValue(undefined),
     register: jest.fn().mockResolvedValue(undefined),
     signOut: jest.fn().mockResolvedValue(undefined),
@@ -56,6 +57,15 @@ export function makeBootstrappingAuthSession(): AuthSession {
   return {
     status: AUTH_SESSION_STATUS.BOOTSTRAPPING,
     isReady: false,
+    ...makeActions(null),
+  };
+}
+
+export function makeFailedAuthSession(): AuthSession {
+  return {
+    status: AUTH_SESSION_STATUS.ERROR,
+    isReady: false,
+    error: new Error('Network Error'),
     ...makeActions(null),
   };
 }

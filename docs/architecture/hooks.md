@@ -18,7 +18,8 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
   - Online-play orchestration, each wrapping the `network/` layer:
     `useAuthSessionLifecycle` (backs `AuthSessionContext`: on launch
     resumes the stored account via `/auth/refresh`, falling back to a new
-    guest only when the server rejects it; then sign in, create account
+    guest only when the server rejects it - any other failure is `ERROR`,
+    which Home shows, and `retryLaunch` tries again; then sign in, create account
     and sign out, each swapping the tokens and reconnecting the socket -
     the newest session to succeed wins, and replaced ones are revoked;
     access tokens last 15 minutes, so REST calls go through `authorized`,

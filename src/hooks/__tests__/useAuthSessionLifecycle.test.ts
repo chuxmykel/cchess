@@ -168,6 +168,57 @@ describe('useAuthSessionLifecycle', () => {
     });
   });
 
+  describe('trying again after a failed launch', () => {
+    async function renderFailedLaunch() {
+      (getRefreshToken as jest.Mock).mockResolvedValue('refresh-stored');
+      (refreshSession as jest.Mock).mockRejectedValueOnce(
+        new ApiError(0, 'Network Error'),
+      );
+      const rendered = await renderHook(() => useAuthSessionLifecycle());
+      await waitFor(() =>
+        expect(rendered.result.current.status).toBe(AUTH_SESSION_STATUS.ERROR),
+      );
+      return rendered;
+    }
+
+    it('resumes the stored account once the server answers', async () => {
+      const { result } = await renderFailedLaunch();
+      const retry = deferred<AuthResponse>();
+      (refreshSession as jest.Mock).mockReturnValue(retry.promise);
+
+      await act(async () => result.current.retryLaunch());
+      expect(result.current.status).toBe(AUTH_SESSION_STATUS.BOOTSTRAPPING);
+
+      await act(async () => retry.resolve(MAGNUS));
+      expect(result.current).toMatchObject({
+        status: AUTH_SESSION_STATUS.READY,
+        user: MAGNUS.user,
+      });
+      expect(refreshSession).toHaveBeenLastCalledWith('refresh-stored');
+      expect(createGuestSession).not.toHaveBeenCalled();
+    });
+
+    it('reports an error again when that fails too', async () => {
+      const { result } = await renderFailedLaunch();
+      (refreshSession as jest.Mock).mockRejectedValueOnce(
+        new ApiError(0, 'Network Error'),
+      );
+
+      await act(async () => result.current.retryLaunch());
+
+      expect(result.current.status).toBe(AUTH_SESSION_STATUS.ERROR);
+    });
+
+    it('does nothing once a session is up', async () => {
+      const { result } = await renderSignedInAs(MAGNUS);
+
+      await act(async () => result.current.retryLaunch());
+
+      expect(refreshSession).not.toHaveBeenCalled();
+      expect(result.current).toMatchObject({ user: MAGNUS.user });
+    });
+  });
+
   describe('switching accounts', () => {
     it.each([
       ['signing in', signIn, (session) => session.signIn(CREDENTIALS)],

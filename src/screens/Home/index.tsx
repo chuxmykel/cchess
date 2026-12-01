@@ -8,6 +8,7 @@ import RecentGamesList from '../../components/RecentGamesList';
 import DailyGamesList from '../../components/DailyGamesList';
 import SignInPrompt from '../../components/SignInPrompt';
 import Button from '../../components/Button';
+import ConnectionError from '../../components/ConnectionError';
 import ChallengeCard from '../../components/ChallengeCard';
 import ChallengeSheet from '../../components/ChallengeSheet';
 import FriendRequestCard from '../../components/FriendRequestCard';
@@ -19,6 +20,7 @@ import { useFriendActions } from '../../hooks/useFriendActions';
 import { useRecentGames } from '../../hooks/useRecentGames';
 import { useDailyGames } from '../../hooks/useDailyGames';
 import { useMyDailySeeks } from '../../hooks/useMyDailySeeks';
+import { AUTH_SESSION_STATUS } from '../../hooks/useAuthSessionLifecycle';
 import { usePullToRefresh } from '../../hooks/usePullToRefresh';
 import { useToast } from '../../hooks/useToast';
 import { HomeTabStackScreenProps } from '../HomeTabStack/types';
@@ -39,6 +41,7 @@ const Home: React.FC<HomeProps> = ({ navigation }) => {
   const toast = useToast();
   const user = session.isReady ? session.user : null;
   const isSignedIn = user !== null && !user.isGuest;
+  const hasLaunchFailed = session.status === AUTH_SESSION_STATUS.ERROR;
   const { recentGames, reload } = useRecentGames(HOME_SCREEN_GAME_LIMIT);
   const { dailyGames, reload: reloadDailyGames } = useDailyGames(
     HOME_SCREEN_DAILY_GAME_LIMIT,
@@ -170,27 +173,33 @@ const Home: React.FC<HomeProps> = ({ navigation }) => {
             />
           </View>
         )}
-        <DailyGamesList
-          dailyGames={dailyGames}
-          seeks={dailySeeks.seeks}
-          onPressGame={(game) =>
-            navigation.navigate('DailyGame', { gameId: game.id })
-          }
-          onCancelSeek={(seek) =>
-            dailySeeks
-              .cancel(seek.id)
-              .catch((error: Error) => toast.show(error.message))
-          }
-          onSeeAll={() => navigation.navigate('DailyGamesList')}
-        />
-        <RecentGamesList
-          recentGames={recentGames}
-          onRetry={reload}
-          onPressGame={(game) =>
-            navigation.navigate('GameViewer', { gameId: game.id })
-          }
-          onSeeAll={() => navigation.navigate('GamesList', {})}
-        />
+        {hasLaunchFailed ? (
+          <ConnectionError onRetry={session.retryLaunch} />
+        ) : (
+          <>
+            <DailyGamesList
+              dailyGames={dailyGames}
+              seeks={dailySeeks.seeks}
+              onPressGame={(game) =>
+                navigation.navigate('DailyGame', { gameId: game.id })
+              }
+              onCancelSeek={(seek) =>
+                dailySeeks
+                  .cancel(seek.id)
+                  .catch((error: Error) => toast.show(error.message))
+              }
+              onSeeAll={() => navigation.navigate('DailyGamesList')}
+            />
+            <RecentGamesList
+              recentGames={recentGames}
+              onRetry={reload}
+              onPressGame={(game) =>
+                navigation.navigate('GameViewer', { gameId: game.id })
+              }
+              onSeeAll={() => navigation.navigate('GamesList', {})}
+            />
+          </>
+        )}
       </ScrollView>
       <View style={styles.playButtonContainer}>
         <Button

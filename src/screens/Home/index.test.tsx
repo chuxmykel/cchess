@@ -14,6 +14,7 @@ import { createFakeSocket } from '../../testUtils/fakeSocket';
 import {
   makeAuthSession,
   makeBootstrappingAuthSession,
+  makeFailedAuthSession,
 } from '../../testUtils/authSession';
 import { makeGameSummary } from '../../testUtils/gameSummary';
 import { withSafeArea } from '../../testUtils/safeArea';
@@ -210,6 +211,28 @@ describe('Home', () => {
 
     expect(screen.queryByTestId('sign-in-prompt')).toBeNull();
     expect(screen.queryByText('Friends')).toBeNull();
+  });
+
+  describe("when the session couldn't start", () => {
+    it('says so in place of its loading lists, and tries again', async () => {
+      const session = makeFailedAuthSession();
+      const { screen } = await renderScreen(session);
+
+      expect(screen.getByText("Couldn't connect")).toBeTruthy();
+      expect(screen.queryByTestId('recent-games-loading')).toBeNull();
+      expect(screen.queryByTestId('daily-games-section-loading')).toBeNull();
+
+      await fireEvent.press(screen.getByTestId('connection-retry'));
+
+      expect(session.retryLaunch).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows nothing of it while the session is starting', async () => {
+      const { screen } = await renderScreen(makeBootstrappingAuthSession());
+
+      expect(screen.queryByTestId('connection-error')).toBeNull();
+      expect(screen.getByTestId('recent-games-loading')).toBeTruthy();
+    });
   });
 
   it('opens a new game from Play', async () => {
