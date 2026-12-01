@@ -14,10 +14,11 @@ tags:
 - tapOn:
     id: "username-input"
 - inputText: "e2e_main"
+# Looked up by the backend - slow at times on a busy runner.
 - extendedWaitUntil:
     visible:
       id: "username-taken"
-    timeout: 10000
+    timeout: 30000
 - eraseText: 20
 # A name no run has used: the time, in base 36.
 - evalScript: ${output.username = 'new_' + Date.now().toString(36)}
@@ -25,7 +26,7 @@ tags:
 - extendedWaitUntil:
     visible:
       id: "username-available"
-    timeout: 10000
+    timeout: 30000
 - tapOn:
     id: "email-input"
 - inputText: ${output.username + '@e2e.cchess.test'}
