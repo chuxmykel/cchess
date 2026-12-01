@@ -227,6 +227,17 @@ describe('Home', () => {
       expect(session.retryLaunch).toHaveBeenCalledTimes(1);
     });
 
+    it("doesn't let Play open a game that couldn't start", async () => {
+      const { screen, navigation } = await renderScreen(
+        makeFailedAuthSession(),
+      );
+
+      expect(screen.getByTestId('play-button')).toBeDisabled();
+      await fireEvent.press(screen.getByTestId('play-button'));
+
+      expect(navigation.navigate).not.toHaveBeenCalled();
+    });
+
     it('shows nothing of it while the session is starting', async () => {
       const { screen } = await renderScreen(makeBootstrappingAuthSession());
 

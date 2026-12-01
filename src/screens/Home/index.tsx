@@ -206,6 +206,8 @@ const Home: React.FC<HomeProps> = ({ navigation }) => {
           label="Play"
           onPress={() => navigation.navigate('NewGame')}
           variant="primary"
+          disabled={hasLaunchFailed}
+          appearsDisabled={hasLaunchFailed}
           testID="play-button"
         />
       </View>
