@@ -42,6 +42,8 @@ export type AuthorizedRequest = <T>(
 ) => Promise<T>;
 
 export type AuthSessionActions = {
+  /** Starts the session again, after the launch couldn't (ERROR). */
+  retryLaunch: () => void;
   signIn: (credentials: SignInCredentials) => Promise<void>;
   register: (account: NewAccount) => Promise<void>;
   signOut: () => Promise<void>;
@@ -184,27 +186,38 @@ export function useAuthSessionLifecycle(): AuthSession {
     [watchForServerKicks],
   );
 
+  const startSession = useCallback(() => {
+    const requestId = issueRequestId();
+    resumeStoredSessionOrStartAsGuest()
+      .then((response) => adoptIfNewest(requestId, response))
+      .catch((error) => {
+        if (isMounted.current && !adoptedSession.current) {
+          setState({
+            status: AUTH_SESSION_STATUS.ERROR,
+            isReady: false,
+            error: asError(error),
+          });
+        }
+      });
+  }, [issueRequestId, adoptIfNewest]);
+
   useEffect(() => {
     isMounted.current = true;
     if (!hasStartedBootstrap.current) {
       hasStartedBootstrap.current = true;
-      const requestId = issueRequestId();
-      resumeStoredSessionOrStartAsGuest()
-        .then((response) => adoptIfNewest(requestId, response))
-        .catch((error) => {
-          if (isMounted.current && !adoptedSession.current) {
-            setState({
-              status: AUTH_SESSION_STATUS.ERROR,
-              isReady: false,
-              error: asError(error),
-            });
-          }
-        });
+      startSession();
     }
     return () => {
       isMounted.current = false;
     };
-  }, [issueRequestId, adoptIfNewest]);
+  }, [startSession]);
+
+  const hasLaunchFailed = state.status === AUTH_SESSION_STATUS.ERROR;
+  const retryLaunch = useCallback(() => {
+    if (!hasLaunchFailed) return;
+    setState({ status: AUTH_SESSION_STATUS.BOOTSTRAPPING, isReady: false });
+    startSession();
+  }, [hasLaunchFailed, startSession]);
 
   const switchTo = useCallback(
     async (requestSession: () => Promise<AuthResponse>) => {
@@ -271,7 +284,15 @@ export function useAuthSessionLifecycle(): AuthSession {
   }, [authorized]);
 
   return useMemo(
-    () => ({ ...state, signIn, register, signOut, reloadUser, authorized }),
-    [state, signIn, register, signOut, reloadUser, authorized],
+    () => ({
+      ...state,
+      retryLaunch,
+      signIn,
+      register,
+      signOut,
+      reloadUser,
+      authorized,
+    }),
+    [state, retryLaunch, signIn, register, signOut, reloadUser, authorized],
   );
 }

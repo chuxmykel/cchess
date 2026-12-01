@@ -84,7 +84,8 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
   `AppSocket` for hooks that talk to the server (`fakeSocket.ts`), a
   `GameSnapshot` fixture builder (`gameSnapshot.ts`, with
   `makeFinishedGame(sans)` for a game played out), `makeAuthSession`/
-  `makeBootstrappingAuthSession` for mocking `useAuthSession`
+  `makeBootstrappingAuthSession`/`makeFailedAuthSession` for mocking
+  `useAuthSession`
   (`authSession.ts`), `makeAccessToken` for a JWT that expires when a test
   needs (`accessToken.ts`), a `GameSummary` builder (`gameSummary.ts`),
   friend/request/challenge/profile/message builders and `makeSocial` for

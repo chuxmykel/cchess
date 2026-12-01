@@ -7,9 +7,7 @@ tags:
   - engine
 ---
 - runFlow: common/launch-fresh.yaml
-- tapOn:
-    id: "menu-tab"
-    retryTapIfNoChange: true
+- runFlow: common/to-menu.yaml
 - tapOn:
     id: "analysis-paste"
     retryTapIfNoChange: true

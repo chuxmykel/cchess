@@ -4,9 +4,7 @@ appId: ${APP_ID}
 # and dark mode chosen, and still chosen after the app is closed and opened
 # again - they're kept on the device.
 - runFlow: common/launch-fresh.yaml
-- tapOn:
-    id: "menu-tab"
-    retryTapIfNoChange: true
+- runFlow: common/to-menu.yaml
 - tapOn:
     id: "menu-settings"
     retryTapIfNoChange: true
@@ -47,9 +45,7 @@ appId: ${APP_ID}
     visible:
       id: "play-button"
     timeout: 30000
-- tapOn:
-    id: "menu-tab"
-    retryTapIfNoChange: true
+- runFlow: common/to-menu.yaml
 - tapOn:
     id: "menu-settings"
     retryTapIfNoChange: true

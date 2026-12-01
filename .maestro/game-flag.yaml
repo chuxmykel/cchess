@@ -10,13 +10,18 @@ tags:
     id: "time-control-trigger"
 - tapOn:
     id: "time-control-option-bullet-1\\+0"
+# The opponent only once the app's waiting for one: matched at the tap, a
+# slow simulator (CI's) could take most of the 20s bullet gives a first move
+# just to open the game's screen, and the server aborted the game.
+- runFlow:
+    file: common/tap-to-open.yaml
+    env:
+      BUTTON: "start-new-game-button"
+      SCREEN: "seeking-content"
 - runScript:
     file: common/bot-start.js
     env:
       BOT_ARGS: "--guest --color b --time 1+0 --level easy --delay 100"
-- tapOn:
-    id: "start-new-game-button"
-    retryTapIfNoChange: true
 - extendedWaitUntil:
     visible:
       id: "game-toolbar"

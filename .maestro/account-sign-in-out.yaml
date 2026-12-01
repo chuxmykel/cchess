@@ -39,9 +39,7 @@ tags:
 - assertVisible:
     id: "sign-in-screen"
 - runFlow: common/sign-in.yaml
-- tapOn:
-    id: "menu-tab"
-    retryTapIfNoChange: true
+- runFlow: common/to-menu.yaml
 - scrollUntilVisible:
     element:
       id: "sign-out-button"

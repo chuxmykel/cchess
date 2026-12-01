@@ -1,0 +1,9 @@
+appId: ${APP_ID}
+---
+# The Menu, by its tab - tapped until it shows, being many flows' first tap
+# on Home (see tap-to-open.yaml).
+- runFlow:
+    file: tap-to-open.yaml
+    env:
+      BUTTON: "menu-tab"
+      SCREEN: "menu-screen"

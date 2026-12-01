@@ -108,7 +108,9 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
   at runtime through `expo-font` so it works in Expo Go, and kept in one
   place so the set can be swapped), account UI
   (`AccountForm`, the layout shared by Sign in and Create account;
-  `SignInPrompt`, shown to guests on Home, the Menu and Messages; `RatingsList`;
+  `SignInPrompt`, shown to guests on Home, the Menu and Messages;
+  `ConnectionError`, on Home when the session couldn't start, with Try
+  again (Play disabled until it has); `RatingsList`;
   `UsernameAvailabilityIndicator`, the ✓/✕ beside the sign-up username),
   friends UI (`FriendsCarousel`/`FriendCard` - status line, unread
   messages, watch while playing, Message/Challenge menu - `FriendRow`,

@@ -4,7 +4,7 @@ appId: ${APP_ID}
 # Home: on a slow simulator (CI's) it can go missing while Home loads - and
 # Home changing as it does is enough for retryTapIfNoChange to take the tap
 # as having worked. A slow screen isn't tapped for twice: each tap has its
-# wait, and BUTTON is gone once SCREEN is open.
+# wait, and once SCREEN is open BUTTON is gone, or - a tab - does nothing.
 - repeat:
     while:
       notVisible:

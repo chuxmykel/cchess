@@ -33,7 +33,18 @@ function readableErrorMessage(error: AxiosError<ServerErrorBody>): string {
   return message || error.message;
 }
 
-export const apiClient = create({ baseURL: SERVER_URL });
+// So a server that takes a request and never answers fails it, rather than
+// leaving the app waiting for good. Generous, since giving up on a request
+// doesn't undo it: the server may yet sign someone up, or spend the refresh
+// token it was sent, with the answer lost.
+const REQUEST_TIMEOUT_MS = 60_000;
+
+export const apiClient = create({
+  baseURL: SERVER_URL,
+  timeout: REQUEST_TIMEOUT_MS,
+  // Some screens show an error's message as it is.
+  timeoutErrorMessage: 'The server took too long to answer.',
+});
 
 apiClient.interceptors.response.use(undefined, (error: AxiosError) =>
   Promise.reject(

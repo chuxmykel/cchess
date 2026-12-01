@@ -5,9 +5,7 @@ tags:
 # Finding a player from the Menu's Players: searched by name, their profile
 # opened, and a friend request sent - then waiting, to be cancelled.
 - runFlow: common/sign-in.yaml
-- tapOn:
-    id: "menu-tab"
-    retryTapIfNoChange: true
+- runFlow: common/to-menu.yaml
 - tapOn:
     id: "menu-players"
 - tapOn:

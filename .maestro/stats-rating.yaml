@@ -5,9 +5,7 @@ tags:
 # Your profile, from the Menu, and a category's rating stats from it: the
 # chart over a month, then over every game.
 - runFlow: common/sign-in.yaml
-- tapOn:
-    id: "menu-tab"
-    retryTapIfNoChange: true
+- runFlow: common/to-menu.yaml
 - tapOn:
     id: "menu-profile"
 - assertVisible:

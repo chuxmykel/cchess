@@ -3,9 +3,7 @@ appId: ${APP_ID}
 # The analysis board's settings, from its menu: how many engine lines,
 # the search time, and the rest.
 - runFlow: common/launch-fresh.yaml
-- tapOn:
-    id: "menu-tab"
-    retryTapIfNoChange: true
+- runFlow: common/to-menu.yaml
 - tapOn:
     id: "analysis-new"
     retryTapIfNoChange: true

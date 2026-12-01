@@ -4,9 +4,7 @@ appId: ${APP_ID}
 # queen placed, then analysed - and it's that position: the queen's check
 # can be played.
 - runFlow: common/launch-fresh.yaml
-- tapOn:
-    id: "menu-tab"
-    retryTapIfNoChange: true
+- runFlow: common/to-menu.yaml
 - tapOn:
     id: "analysis-set-up"
     retryTapIfNoChange: true
