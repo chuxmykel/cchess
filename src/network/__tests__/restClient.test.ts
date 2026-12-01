@@ -536,6 +536,28 @@ describe('restClient', () => {
         message: 'Request failed',
       });
     });
+
+    it('gives up on a request the server never answers', async () => {
+      const transport = stubTransport(
+        // As axios's own transport does once the timeout has passed.
+        jest.fn(async (config: InternalAxiosRequestConfig) => {
+          throw new AxiosError(
+            config.timeoutErrorMessage,
+            AxiosError.ECONNABORTED,
+            config,
+          );
+        }),
+      );
+
+      const failure = isUsernameAvailable('magnus', 'tok');
+
+      await expect(failure).rejects.toBeInstanceOf(ApiError);
+      await expect(failure).rejects.toMatchObject({
+        status: 0,
+        message: 'The server took too long to answer.',
+      });
+      expect(sentRequest(transport).timeout).toBe(60_000);
+    });
   });
 });
 

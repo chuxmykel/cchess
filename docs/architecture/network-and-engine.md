@@ -6,8 +6,10 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
   `domain/`'s pure-infra style but for talking to `cchess-be` (the
   NestJS/Socket.IO backend): `env.ts` (`SERVER_URL`, defaulting to
   `http://localhost:3000`), `restClient.ts` (every REST call, on one
-  axios instance whose response interceptor turns failures into
-  `ApiError`s carrying the server's own message - auth: guest, sign in,
+  axios instance, which gives up on an unanswered request after 60s (an
+  `ApiError` of status 0, as with no connection) and whose response
+  interceptor turns failures into `ApiError`s carrying the server's own
+  message - auth: guest, sign in,
   register, refresh, logout; plus `/users/me`, game history (yours or a
   player's, a page at a time), a single game, PGN, bookmarks, player
   search, profiles, a player's friends, activity and rating stats, friends and friend requests, challenges, and direct messages - the inbox (`getConversations`), when they last read yours (`getTheirLastReadAt`), and a game or position sent along (`MessageAttachment`); and account and safety - email links (verify, change, password reset), deleting the account, blocks, reports, the chat setting, the terms, and `getAppConfig`, read on launch),
