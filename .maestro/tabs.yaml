@@ -20,9 +20,7 @@ appId: ${APP_ID}
     id: "messages-screen"
 - assertVisible:
     id: "sign-in-prompt"
-- tapOn:
-    id: "menu-tab"
-    retryTapIfNoChange: true
+- runFlow: common/to-menu.yaml
 - assertVisible:
     id: "analysis-new"
 - tapOn:

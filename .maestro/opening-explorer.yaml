@@ -4,9 +4,7 @@ appId: ${APP_ID}
 # lichess, out of reach of the e2e backend (it says so), a move from them
 # played on its board, and the database chosen in its settings.
 - runFlow: common/launch-fresh.yaml
-- tapOn:
-    id: "menu-tab"
-    retryTapIfNoChange: true
+- runFlow: common/to-menu.yaml
 - tapOn:
     id: "menu-opening-explorer"
 - assertVisible:
