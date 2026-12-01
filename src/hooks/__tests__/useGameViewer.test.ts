@@ -3,10 +3,10 @@ import { act, renderHook } from '@testing-library/react-native';
 import { clocksAtPly, useGameViewer } from '../useGameViewer';
 import { useAuthSession } from '../../context/AuthSessionContext';
 import { getGame } from '../../network/restClient';
-import { GameMoveSummary } from '../../network/socketEvents';
+import { GameMoveSummary, GameSnapshot } from '../../network/socketEvents';
 import { makeAuthSession } from '../../testUtils/authSession';
 import { createFakeSocket, FakeSocket } from '../../testUtils/fakeSocket';
-import { makeGameSnapshot } from '../../testUtils/gameSnapshot';
+import { makeGameSnapshot, movesFromSan } from '../../testUtils/gameSnapshot';
 
 jest.mock('../../context/AuthSessionContext', () => ({
   useAuthSession: jest.fn(),
@@ -95,6 +95,84 @@ describe('useGameViewer', () => {
     const state = result.current.state;
     expect(state.status === 'ready' && state.snapshot.moves).toEqual([E4]);
     expect(state.status === 'ready' && state.snapshot.turn).toBe('b');
+  });
+
+  describe('with moves missed or out of order', () => {
+    const MOVES = movesFromSan(['e4', 'Nf6', 'e5']);
+
+    function snapshotAt(ply: number): GameSnapshot {
+      return makeGameSnapshot({
+        moves: MOVES.slice(0, ply),
+        fen: MOVES[ply - 1].fenAfter,
+        turn: ply % 2 === 0 ? 'w' : 'b',
+      });
+    }
+
+    function pushOf(ply: number) {
+      return {
+        gameId: 'game-1',
+        move: MOVES[ply - 1],
+        fen: MOVES[ply - 1].fenAfter,
+        turn: ply % 2 === 0 ? 'w' : 'b',
+        whiteTimeRemainingMs: 299000,
+        blackTimeRemainingMs: 299000,
+        firstMoveDeadline: null,
+      };
+    }
+
+    function watchCount() {
+      return (fake.socket.emit as jest.Mock).mock.calls.filter(
+        ([event]) => event === 'game:watch',
+      ).length;
+    }
+
+    it('asks for the game anew on a move that follows one it lacks', async () => {
+      (getGame as jest.Mock).mockResolvedValue(snapshotAt(1));
+      const { result } = await renderViewer();
+      expect(watchCount()).toBe(1);
+
+      await act(() => fake.trigger('game:move', pushOf(3)));
+
+      expect(result.current.state).toEqual({
+        status: 'ready',
+        snapshot: snapshotAt(1),
+      });
+      expect(watchCount()).toBe(2);
+
+      await act(() => fake.trigger('game:state', snapshotAt(3)));
+      expect(result.current.state).toEqual({
+        status: 'ready',
+        snapshot: snapshotAt(3),
+      });
+    });
+
+    it('asks nothing anew on moves that follow on', async () => {
+      (getGame as jest.Mock).mockResolvedValue(snapshotAt(1));
+      const { result } = await renderViewer();
+
+      await act(() => {
+        fake.trigger('game:move', pushOf(2));
+        fake.trigger('game:move', pushOf(3));
+        fake.trigger('game:move', pushOf(2));
+      });
+
+      const state = result.current.state;
+      expect(state.status === 'ready' && state.snapshot.moves).toEqual(MOVES);
+      expect(watchCount()).toBe(1);
+    });
+
+    it('keeps the moves it has over a state from before them', async () => {
+      (getGame as jest.Mock).mockResolvedValue(snapshotAt(1));
+      const { result } = await renderViewer();
+      await act(() => fake.trigger('game:move', pushOf(2)));
+
+      await act(() => fake.trigger('game:state', snapshotAt(1)));
+
+      const state = result.current.state;
+      expect(state.status === 'ready' && state.snapshot.moves).toEqual(
+        MOVES.slice(0, 2),
+      );
+    });
   });
 
   it('stops watching once the game is over', async () => {
