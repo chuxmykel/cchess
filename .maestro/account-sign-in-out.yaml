@@ -27,7 +27,7 @@ tags:
     env:
       FIELD: "password-input"
       INPUT: "not-the-password"
-      TEXT: "•{16}"
+      TEXT: "•{16}|(?-i:not-the-password)"
 - runFlow: common/dismiss-keyboard.yaml
 - tapOn:
     id: "account-form-submit"

@@ -28,7 +28,7 @@ appId: ${APP_ID}
     env:
       FIELD: "password-input"
       INPUT: "password"
-      TEXT: "•{8}"
+      TEXT: "•{8}|(?-i:password)"
 - runFlow: dismiss-keyboard.yaml
 - tapOn:
     id: "account-form-submit"

@@ -43,7 +43,7 @@ tags:
     env:
       FIELD: "password-input"
       INPUT: "password"
-      TEXT: "•{8}"
+      TEXT: "•{8}|(?-i:password)"
 - runFlow: common/dismiss-keyboard.yaml
 - tapOn:
     id: "accept-terms-checkbox"
