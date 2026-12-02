@@ -47,6 +47,12 @@ function withMove(
   };
 }
 
+/** Whether `next` is the game as it was before `shown`. */
+function isOlder(next: GameSnapshot, shown: GameSnapshot): boolean {
+  if (next.status !== 'active') return false;
+  return shown.status !== 'active' || next.moves.length < shown.moves.length;
+}
+
 // One game to look through: fetched once, and for a game still being
 // played, watched so its moves and result arrive as they happen.
 export function useGameViewer(gameId: string): {
@@ -58,6 +64,27 @@ export function useGameViewer(gameId: string): {
   const socket = session.isReady ? session.socket : null;
   const [state, setState] = useState<GameViewerState>({ status: 'loading' });
   const latestRequest = useRef(0);
+  // What's shown, up to date even between renders.
+  const shown = useRef<GameSnapshot | null>(null);
+
+  const show = useCallback((snapshot: GameSnapshot) => {
+    shown.current = snapshot;
+    setState({ status: 'ready', snapshot });
+  }, []);
+
+  // A state can come after a move that it's without.
+  const showUnlessOlder = useCallback(
+    (snapshot: GameSnapshot) => {
+      if (
+        shown.current?.id === snapshot.id &&
+        isOlder(snapshot, shown.current)
+      ) {
+        return;
+      }
+      show(snapshot);
+    },
+    [show],
+  );
 
   const reload = useCallback(() => {
     latestRequest.current += 1;
@@ -65,7 +92,7 @@ export function useGameViewer(gameId: string): {
     authorized((token) => getGame(gameId, token))
       .then((snapshot) => {
         if (requestId === latestRequest.current) {
-          setState({ status: 'ready', snapshot });
+          showUnlessOlder(snapshot);
         }
       })
       .catch(() => {
@@ -78,7 +105,7 @@ export function useGameViewer(gameId: string): {
           );
         }
       });
-  }, [authorized, gameId]);
+  }, [authorized, gameId, showUnlessOlder]);
 
   useEffect(() => {
     reload();
@@ -96,18 +123,20 @@ export function useGameViewer(gameId: string): {
     }
     function replaceSnapshot(snapshot: GameSnapshot) {
       if (snapshot.id === gameId) {
-        setState({ status: 'ready', snapshot });
+        showUnlessOlder(snapshot);
       }
     }
     function handleMove(push: GameMovePushPayload) {
-      if (push.gameId !== gameId) {
+      const current = shown.current;
+      if (push.gameId !== gameId || current?.id !== gameId) {
         return;
       }
-      setState((current) =>
-        current.status === 'ready' && current.snapshot.id === gameId
-          ? { status: 'ready', snapshot: withMove(current.snapshot, push) }
-          : current,
-      );
+      // A move before it was missed: watching again brings the game's state.
+      if (push.move.ply > current.moves.length + 1) {
+        watch();
+        return;
+      }
+      show(withMove(current, push));
     }
 
     socket.on('game:state', replaceSnapshot);
@@ -122,7 +151,7 @@ export function useGameViewer(gameId: string): {
       socket.off('connect', watch);
       socket.emit('game:unwatch', { gameId });
     };
-  }, [socket, gameId, isActive]);
+  }, [socket, gameId, isActive, show, showUnlessOlder]);
 
   return { state, reload };
 }

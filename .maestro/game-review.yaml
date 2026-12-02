@@ -42,7 +42,9 @@ tags:
 - assertVisible:
     id: "review-chapter-strip"
 # On from chapter to chapter until it asks for e2e_main's move at the
-# blunder's turning point.
+# blunder's turning point. Only Next is tapped: while moves play, the button
+# is Skip, and can turn to Reveal - giving the answer away - by the time a
+# slow simulator's tap lands.
 - repeat:
     while:
       notVisible:
@@ -52,6 +54,8 @@ tags:
     commands:
       - tapOn:
           id: "review-next"
+          text: "Next"
+          optional: true
 - assertVisible:
     id: "review-bubble-title"
     text: "Your move"

@@ -30,7 +30,8 @@ tags:
 # the summary's buttons (Share reads Sharing… under it until it's closed).
 # It's another process's, out of Maestro's sight: waited for by the buttons
 # going, kept in a screenshot, then closed - on iOS by a tap above it (iOS
-# 27's has no Close), on Android by Back.
+# 27's has no Close; again, should the first go missing on a slow simulator),
+# on Android by Back.
 - extendedWaitUntil:
     notVisible:
       id: "review-start"
@@ -42,8 +43,19 @@ tags:
     when:
       platform: iOS
     commands:
-      - tapOn:
-          point: "50%,18%"
+      - repeat:
+          while:
+            notVisible:
+              id: "review-start"
+          times: 3
+          commands:
+            - tapOn:
+                point: "50%,18%"
+            - extendedWaitUntil:
+                visible:
+                  id: "review-start"
+                timeout: 5000
+                optional: true
 - runFlow:
     when:
       platform: Android

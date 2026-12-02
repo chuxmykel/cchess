@@ -92,7 +92,9 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
     (fetches a game's PGN and opens the native share sheet), and
     `useGameBookmark` (whether you've bookmarked the game, toggled
     optimistically), and `useGameViewer` (one game to look through, fetched
-    once and - while it's still being played - watched with `game:watch`;
+    once and - while it's still being played - watched with `game:watch`,
+    and watched again for its state when a move before the one pushed was
+    missed;
     `clocksAtPly` gives each side's clock at any position), and
     `useFollowPlayer` (a player's next game as it starts, from
     `user:follow` - so the viewer, opened from a Watch button, moves on with
