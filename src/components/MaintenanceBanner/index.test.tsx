@@ -2,8 +2,16 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import MaintenanceBanner, {
   MAINTENANCE_BANNER_SNOOZE_MS,
+  MAINTENANCE_NOTICE_BOTTOM,
+  MaintenanceNotice,
   maintenanceMessage,
 } from '.';
+import { useServerMaintenanceStartsAt } from '../../context/ServerMaintenanceContext';
+import { TEST_SAFE_AREA_METRICS, withSafeArea } from '../../testUtils/safeArea';
+
+jest.mock('../../context/ServerMaintenanceContext', () => ({
+  useServerMaintenanceStartsAt: jest.fn(() => null),
+}));
 
 describe('MaintenanceBanner', () => {
   it('shows nothing with no maintenance announced', async () => {
@@ -47,6 +55,30 @@ describe('MaintenanceBanner', () => {
       expect(screen.queryByTestId('maintenance-banner')).toBeNull();
       await act(() => jest.advanceTimersByTime(1000));
       expect(screen.getByTestId('maintenance-banner')).toBeOnTheScreen();
+    });
+  });
+
+  describe('MaintenanceNotice', () => {
+    afterEach(() => {
+      jest.mocked(useServerMaintenanceStartsAt).mockReturnValue(null);
+    });
+
+    it('shows the announced maintenance, floating clear of the bottom bar', async () => {
+      jest
+        .mocked(useServerMaintenanceStartsAt)
+        .mockReturnValue(new Date(Date.now() + 5 * 60_000));
+      await render(withSafeArea(<MaintenanceNotice />));
+
+      expect(screen.getByTestId('maintenance-banner')).toBeOnTheScreen();
+      expect(screen.getByTestId('maintenance-notice')).toHaveStyle({
+        bottom:
+          TEST_SAFE_AREA_METRICS.insets.bottom + MAINTENANCE_NOTICE_BOTTOM,
+      });
+    });
+
+    it('shows nothing with no maintenance announced', async () => {
+      await render(withSafeArea(<MaintenanceNotice />));
+      expect(screen.queryByTestId('maintenance-banner')).toBeNull();
     });
   });
 });

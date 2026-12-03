@@ -70,9 +70,11 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
   bars, 24pt from each, with more of the room left over below them than
   above - clear of the toolbar - and laid out the same seeking, loading and playing,
   so the board never jumps), `MaintenanceBanner` (the server's
-  maintenance, and when it begins: a red band over the game's header -
-  filling it, so the board never moves - while seeking and while a live
-  game is on; its ✕ puts it away for a minute), `PlayerBarsFrame` (a game's two
+  maintenance, and when it begins: a red card; its ✕ puts it away for a
+  minute. `MaintenanceNotice`, mounted once in `HomeStack` beside the
+  screens, shows it on every screen to every player, floating clear of the
+  tab bar or a game's toolbar, so it stays as screens change and a game
+  ends), `PlayerBarsFrame` (a game's two
   `PlayerBar`s in `GameBoardArea`, with whatever board the screen draws
   between them, the side at the bottom facing it), `GameScreenHeader`
   (`GameHeader` with the menu every game has - share it, bookmark it),
