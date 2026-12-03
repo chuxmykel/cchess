@@ -53,6 +53,7 @@ import Report from '../Report';
 import Settings from '../Settings';
 import Appearance from '../Appearance';
 import TermsPrompt from '../../components/TermsPrompt';
+import { MaintenanceNotice } from '../../components/MaintenanceBanner';
 import { plainHeaderOptions } from '../plainHeaderOptions';
 import { HomeStackParamList, RootStackParamList } from './types';
 
@@ -371,6 +372,7 @@ const HomeStack: React.FC = () => {
           </DailyGameSettingsProvider>
         </AnalysisSettingsProvider>
       </SocialProvider>
+      <MaintenanceNotice />
     </ServerMaintenanceProvider>
   );
 };

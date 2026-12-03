@@ -23,7 +23,8 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
     from any screen).
   - `ServerMaintenanceContext.tsx` - wraps `useServerMaintenance`,
     mounted in `HomeStack` so it's heard from launch; `useServerMaintenanceStartsAt`
-    is null outside it, so screens render alone in tests.
+    is null outside it. `MaintenanceNotice` reads it to show the banner
+    on every screen.
   - `ThemeContext.tsx` - `ThemeProvider`, mounted at the root of
     `App.tsx`, wrapping `useAppearanceSettings`: the theme in use - dark
     while the device is (`app.json`'s `userInterfaceStyle` is `automatic`),

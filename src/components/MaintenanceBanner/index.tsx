@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { format } from 'date-fns';
 
 import Icon from '../Icon';
+import { useServerMaintenanceStartsAt } from '../../context/ServerMaintenanceContext';
 import { useNow } from '../../hooks/useNow';
 import { makeStyles, useTheme } from '../../theme';
 
@@ -38,10 +40,8 @@ export function maintenanceMessage(
 }
 
 /**
- * The server's maintenance, told to a player in a game or seeking one: a
- * red band drawn over the game's header - which it fills, so the board
- * never moves for it. Its ✕ puts it away, bringing the header back, for a
- * minute: then it's back.
+ * The server's maintenance, as a red card. Its ✕ puts it away for a
+ * minute: then it's back, until maintenance is over.
  */
 const MaintenanceBanner: React.FC<MaintenanceBannerProps> = ({ startsAt }) => {
   const styles = useStyles();
@@ -94,18 +94,54 @@ const MaintenanceBanner: React.FC<MaintenanceBannerProps> = ({ startsAt }) => {
 
 export default MaintenanceBanner;
 
+/** How far above the screen's bottom edge (past its safe area) the card
+ * floats: just clear of a game's toolbar - 60pt, 44pt buttons with
+ * captions or not - and so of the shorter tab bar. A game screen keeps
+ * most of its room to spare under the lower player bar, where it then sits
+ * without covering it. */
+export const MAINTENANCE_NOTICE_BOTTOM = 68;
+
+/**
+ * The maintenance card on every screen, for every player - mounted once,
+ * beside the screens, so it stays as they change, a game ending included,
+ * and its ✕ holds wherever the player goes. It floats over the bottom of
+ * the screen, clear of the tab bar or toolbar; what's under it still takes
+ * touches around it.
+ */
+export const MaintenanceNotice: React.FC = () => {
+  const styles = useStyles();
+  const insets = useSafeAreaInsets();
+  const startsAt = useServerMaintenanceStartsAt();
+  return (
+    <View
+      pointerEvents="box-none"
+      testID="maintenance-notice"
+      style={[
+        styles.notice,
+        { bottom: insets.bottom + MAINTENANCE_NOTICE_BOTTOM },
+      ]}
+    >
+      <MaintenanceBanner startsAt={startsAt} />
+    </View>
+  );
+};
+
 const useStyles = makeStyles((t) => ({
-  banner: {
+  notice: {
     position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
+    left: t.spacing.lg,
+    right: t.spacing.lg,
+  },
+  banner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: t.spacing.sm,
     paddingHorizontal: t.spacing.lg,
+    paddingVertical: t.spacing.sm,
+    borderRadius: t.radius.lg,
     backgroundColor: t.colors.danger,
+    ...t.elevation.md,
+    shadowColor: t.colors.shadow,
   },
   message: {
     flex: 1,
