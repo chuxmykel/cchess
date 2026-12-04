@@ -1,0 +1,53 @@
+appId: ${APP_ID}
+tags:
+  - engine
+---
+# A game against Stockfish on the device, as a guest: set up from New Game,
+# a move answered by the engine (downloaded the first time, so a long wait),
+# a hint, a takeback, then resigning - and the finished game opened in the
+# analysis board.
+- runFlow: common/to-new-game.yaml
+- tapOn:
+    id: "play-stockfish-button"
+- tapOn:
+    id: "engine-level-1"
+- tapOn:
+    id: "color-white"
+- tapOn:
+    id: "engine-clock-untimed"
+- tapOn:
+    id: "engine-game-play"
+
+- tapOn:
+    id: "square-e2"
+- tapOn:
+    id: "square-e4"
+- extendedWaitUntil:
+    visible:
+      id: "move-2"
+    timeout: 180000
+
+- tapOn:
+    id: "hint-button"
+- tapOn:
+    id: "takeback-button"
+- assertNotVisible:
+    id: "move-1"
+
+- tapOn:
+    id: "toolbar-resign-button"
+# The confirmation is the platform's own alert.
+- tapOn:
+    text: "Resign"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: "game-over-card"
+    timeout: 10000
+- assertVisible: ".*[Rr]esign.*"
+- tapOn:
+    id: "analyse-button"
+- extendedWaitUntil:
+    visible:
+      id: "analysis-board"
+    timeout: 10000
