@@ -86,3 +86,15 @@ export type BoardEndReason =
   | 'insufficient-material'
   | 'threefold-repetition'
   | 'fifty-move-rule';
+
+// A move a game has played, with the position it left.
+export type PlayedMoveRecord = {
+  from: Square;
+  to: Square;
+  piece: PieceSymbol;
+  color: Color;
+  san: string;
+  captured: PieceSymbol | null;
+  promotion: PieceSymbol | null;
+  fenAfter: string;
+};

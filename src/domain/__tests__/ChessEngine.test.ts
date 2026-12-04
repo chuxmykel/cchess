@@ -281,11 +281,20 @@ describe('ChessEngine', () => {
       ).toBe('fifty-move-rule');
     });
 
-    it('keeps the moves played, in UCI and as written', () => {
+    it('keeps the moves played, in UCI and with the positions they left', () => {
       const engine = new ChessEngine();
-      play(engine, 'e2e4', 'e7e5', 'g1f3');
-      expect(engine.getUciMoves()).toEqual(['e2e4', 'e7e5', 'g1f3']);
-      expect(engine.getSanMoves()).toEqual(['e4', 'e5', 'Nf3']);
+      play(engine, 'e2e4', 'd7d5', 'e4d5');
+      expect(engine.getUciMoves()).toEqual(['e2e4', 'd7d5', 'e4d5']);
+      const history = engine.getHistory();
+      expect(history.map((move) => move.san)).toEqual(['e4', 'd5', 'exd5']);
+      expect(history[2]).toMatchObject({
+        from: 'e4',
+        to: 'd5',
+        color: 'w',
+        captured: 'p',
+        promotion: null,
+        fenAfter: engine.getFen(),
+      });
     });
 
     it('writes a promotion piece into its UCI move', () => {

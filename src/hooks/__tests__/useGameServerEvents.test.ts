@@ -26,7 +26,7 @@ function makeFakeGame(
     pendingPromotion: null,
     lastMove: null,
     uciMoves: [],
-    sanMoves: [],
+    history: [],
     endReason: null,
     attemptMove: jest.fn().mockReturnValue({
       status: 'ok',

@@ -241,7 +241,7 @@ export function useChessGame(fen?: string, options: ChessGameOptions = {}) {
       // eslint-disable-next-line react-hooks/refs
       uciMoves: engine.getUciMoves(),
       // eslint-disable-next-line react-hooks/refs
-      sanMoves: engine.getSanMoves(),
+      history: engine.getHistory(),
       // eslint-disable-next-line react-hooks/refs
       endReason: engine.getEndReason(),
       attemptMove,

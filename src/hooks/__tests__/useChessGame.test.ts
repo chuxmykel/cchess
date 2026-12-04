@@ -186,7 +186,11 @@ describe('useChessGame', () => {
 
       expect(result.current.turn).toBe('b');
       expect(result.current.uciMoves).toEqual(['e2e4', 'e7e5', 'g1f3']);
-      expect(result.current.sanMoves).toEqual(['e4', 'e5', 'Nf3']);
+      expect(result.current.history.map((move) => move.san)).toEqual([
+        'e4',
+        'e5',
+        'Nf3',
+      ]);
     });
 
     it('takes back moves, and no more than there are', async () => {

@@ -7,6 +7,7 @@ import {
   DomainPiece,
   LegalTargets,
   MoveResult,
+  PlayedMoveRecord,
 } from './types';
 import {
   BLACK_KING_SIDE_ROOK_CASTLED_SQUARE,
@@ -218,9 +219,18 @@ export class ChessEngine {
       .map((move) => move.from + move.to + (move.promotion ?? ''));
   }
 
-  /** The moves played, as a move list shows them. */
-  getSanMoves(): string[] {
-    return this.game.history();
+  /** The moves played, each with the position it left. */
+  getHistory(): PlayedMoveRecord[] {
+    return this.game.history({ verbose: true }).map((move) => ({
+      from: move.from,
+      to: move.to,
+      piece: move.piece,
+      color: move.color,
+      san: move.san,
+      captured: move.captured ?? null,
+      promotion: move.promotion ?? null,
+      fenAfter: move.after,
+    }));
   }
 
   /** Takes the last move back; false when there's none. */
