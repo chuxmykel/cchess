@@ -63,6 +63,9 @@ own NestJS backend, [cchess-be](https://github.com/chuxmykel/cchess-be).
   in-game chat.
 - Reconnects pick up where you left off, and an interrupted game resumes
   when the app opens again.
+- Play Stockfish offline at eight levels, from about 1050 to 2200 Elo,
+  untimed or on a clock, with takebacks and hints if you want them; a
+  game in progress carries on later.
 
 **Daily games**
 

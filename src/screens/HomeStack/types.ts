@@ -4,6 +4,7 @@ import { Color } from 'chess.js';
 
 import type { RatingCategory } from '../../constants/ratingCategories';
 import { Seek } from '../../constants/seek';
+import type { SavedEngineGame } from '../../domain/engineGame';
 import type { HomeTabsParamList } from '../HomeTabs/types';
 import { AnalysisSource } from '../../hooks/useAnalysisSource';
 import { ExplorerLine } from '../../hooks/useExplorerLine';
@@ -30,6 +31,8 @@ export type HomeStackParamList = {
   /** The tabs - a tab named to open it there. */
   HomeTabs: NavigatorScreenParams<HomeTabsParamList> | undefined;
   LiveGame: { seek: Seek } | { gameId: string };
+  /** A game against Stockfish on the device, new or carried on. */
+  EngineGame: { game: SavedEngineGame };
   /** One of your daily games, to play a move in whenever you like. */
   DailyGame: { gameId: string };
   /** A daily game in an analysis board of its own - no engine - apart

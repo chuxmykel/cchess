@@ -30,7 +30,9 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
   filters, the same way), `reviewSettingsStorage.ts` (the game
   review's, the same way), and `newGameSettingsStorage.ts` (the time
   control New Game last started with - `useLastTimeControl` - the default
-  if it's no longer offered). `restClient.ts`'s `getGameReview` (null when
+  if it's no longer offered), and `engineGameStorage.ts` (the game
+  against Stockfish being played, to carry on with, and the last game's
+  setup). `restClient.ts`'s `getGameReview` (null when
   there's none) and `saveGameReview` keep reviews on the server; game
   summaries carry each side's `accuracy` once reviewed.
 
@@ -45,7 +47,10 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
     running and waits for its `bestmove` before starting, so a line from
     the old position is never shown for the new; of several asked for
     meanwhile, only the latest runs. A limit with a depth and a time
-    stops at whichever comes first.
+    stops at whichever comes first. A request can ask for a weaker
+    `skillLevel` (0-20), for a game against it; the option is sent only
+    when it changes, and a request without one - all of analysis - puts
+    full strength back. The last update carries the `bestMove` chosen.
   - `reviewRunner.ts` - a game review's analysis: `analyseOnce` (one
     search to its end, as a Promise), and `runReview`, each engine taking
     the next position waiting as it finishes the last - both slots at

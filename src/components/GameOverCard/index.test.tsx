@@ -285,4 +285,22 @@ describe('GameOverCard', () => {
     await fireEvent.press(screen.getByTestId('review-button'));
     expect(onReview).toHaveBeenCalled();
   });
+
+  it('offers the game in the analysis board when asked to', async () => {
+    const onAnalyse = jest.fn();
+    const screen = await render(
+      <GameOverCard
+        result="black"
+        myColor="w"
+        resultReason={GAME_RESULT_REASON.CHECKMATE}
+        myRating={null}
+        myRatingDiff={null}
+        onNewOpponent={jest.fn()}
+        onAnalyse={onAnalyse}
+      />,
+    );
+
+    await fireEvent.press(screen.getByTestId('analyse-button'));
+    expect(onAnalyse).toHaveBeenCalled();
+  });
 });

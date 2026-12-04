@@ -11,6 +11,8 @@ import { makeStyles } from '../../theme';
 const MENU_WIDTH = 200;
 
 interface GameHeaderProps {
+  /** The title, in place of the time control and rated or casual. */
+  title?: string;
   timeControl?: TimeControl;
   rated?: boolean;
   /** A line under the title, such as when the game was played. */
@@ -20,6 +22,7 @@ interface GameHeaderProps {
 }
 
 const GameHeader: React.FC<GameHeaderProps> = ({
+  title,
   timeControl,
   rated,
   subtitle,
@@ -47,7 +50,11 @@ const GameHeader: React.FC<GameHeaderProps> = ({
 
       <View style={styles.titleColumn}>
         <View style={styles.title}>
-          {timeControl ? (
+          {title ? (
+            <Text style={styles.titleText} testID="game-header-title">
+              {title}
+            </Text>
+          ) : timeControl ? (
             <>
               <GameTypeIcon type={timeControl.type} size={16} />
               <Text style={styles.titleText}>

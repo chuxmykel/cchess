@@ -177,4 +177,47 @@ describe('useChessGame', () => {
 
     expect(result.current.movableColor).toBeNull();
   });
+
+  describe('a game resumed, and moves taken back', () => {
+    it('replays the moves it was given, keeping them as its history', async () => {
+      const { result } = await renderHook(() =>
+        useChessGame(undefined, { initialMoves: ['e2e4', 'e7e5', 'g1f3'] }),
+      );
+
+      expect(result.current.turn).toBe('b');
+      expect(result.current.uciMoves).toEqual(['e2e4', 'e7e5', 'g1f3']);
+      expect(result.current.history.map((move) => move.san)).toEqual([
+        'e4',
+        'e5',
+        'Nf3',
+      ]);
+    });
+
+    it('takes back moves, and no more than there are', async () => {
+      const { result } = await renderHook(() =>
+        useChessGame(undefined, { initialMoves: ['e2e4', 'e7e5', 'g1f3'] }),
+      );
+
+      await act(() => result.current.takeBack(2));
+      expect(result.current.uciMoves).toEqual(['e2e4']);
+      expect(result.current.turn).toBe('b');
+
+      await act(() => result.current.takeBack(5));
+      expect(result.current.uciMoves).toEqual([]);
+      expect(result.current.turn).toBe('w');
+    });
+
+    it('says why the game ended', async () => {
+      const { result } = await renderHook(() =>
+        useChessGame(undefined, { initialMoves: ['f2f3', 'e7e5', 'g2g4'] }),
+      );
+      expect(result.current.endReason).toBeNull();
+
+      await act(() => {
+        result.current.attemptMove('d8', 'h4');
+      });
+      expect(result.current.endReason).toBe('checkmate');
+      expect(result.current.isGameOver).toBe(true);
+    });
+  });
 });

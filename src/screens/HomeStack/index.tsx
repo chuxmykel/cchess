@@ -16,6 +16,7 @@ import { SocialProvider } from '../../context/SocialContext';
 import { useResumeActiveGame } from '../../hooks/useResumeActiveGame';
 import HomeTabs from '../HomeTabs';
 import LiveGame from '../LiveGame';
+import EngineGame from '../EngineGame';
 import DailyGame from '../DailyGame';
 import DailyAnalysis from '../DailyAnalysis';
 import GameViewer from '../GameViewer';
@@ -103,6 +104,7 @@ const HomeStack: React.FC = () => {
                       component={LiveGame}
                       options={{ gestureEnabled: false }}
                     />
+                    <Screen name="EngineGame" component={EngineGame} />
                     <Screen name="DailyGame" component={DailyGame} />
                     <Screen
                       name="DailyAnalysis"

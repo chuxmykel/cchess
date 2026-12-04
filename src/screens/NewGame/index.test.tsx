@@ -1,12 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { fireEvent, render } from '@testing-library/react-native';
+import { act, fireEvent, render } from '@testing-library/react-native';
 
 import NewGame from '.';
+import { saveEngineGame } from '../../network/engineGameStorage';
 import { useAuthSession } from '../../context/AuthSessionContext';
 import { DEFAULT_RATING_RANGE } from '../../constants/seek';
 import { DEFAULT_TIME_CONTROL } from '../../constants/timeControls';
 import { withSafeArea } from '../../testUtils/safeArea';
-import { waitForSheetToClose } from '../../testUtils/modal';
+import { modalPropsOf, waitForSheetToClose } from '../../testUtils/modal';
 import { makeAuthSession } from '../../testUtils/authSession';
 import { isSwitchOn } from '../../testUtils/switch';
 
@@ -231,5 +232,60 @@ describe('NewGame', () => {
     expect(mockSeekDailyGame).toHaveBeenCalledWith(
       expect.objectContaining({ days: 3 }),
     );
+  });
+
+  describe('playing Stockfish', () => {
+    // Once the sheet has gone - on iOS; Android doesn't wait for it.
+    async function sheetGone(
+      screen: Awaited<ReturnType<typeof renderScreen>['screenPromise']>,
+    ) {
+      await act(async () => {
+        (modalPropsOf(screen).onDismiss as (() => void) | undefined)?.();
+      });
+    }
+
+    it('sets up a game and opens it', async () => {
+      const { screenPromise, navigation } = renderScreen({ isGuest: true });
+      const screen = await screenPromise;
+
+      await fireEvent.press(screen.getByTestId('play-stockfish-button'));
+      await fireEvent.press(screen.getByTestId('engine-level-5'));
+      await fireEvent.press(screen.getByTestId('color-black'));
+      await fireEvent.press(screen.getByTestId('engine-game-play'));
+      await sheetGone(screen);
+
+      expect(navigation.navigate).toHaveBeenCalledWith('EngineGame', {
+        game: expect.objectContaining({
+          settings: expect.objectContaining({ level: 5, color: 'b' }),
+          moves: [],
+        }),
+      });
+    });
+
+    it('offers to carry on the game being played', async () => {
+      const saved = {
+        settings: {
+          level: 2,
+          color: 'w' as const,
+          clock: null,
+          takebacks: true,
+          hints: true,
+        },
+        moves: ['e2e4', 'e7e5'],
+        clockMs: null,
+        result: null,
+      };
+      await saveEngineGame(saved);
+      const { screenPromise, navigation } = renderScreen({ isGuest: true });
+      const screen = await screenPromise;
+
+      await fireEvent.press(screen.getByTestId('play-stockfish-button'));
+      await fireEvent.press(await screen.findByTestId('engine-game-resume'));
+      await sheetGone(screen);
+
+      expect(navigation.navigate).toHaveBeenCalledWith('EngineGame', {
+        game: saved,
+      });
+    });
   });
 });

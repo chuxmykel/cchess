@@ -290,6 +290,17 @@ resign or abort from the app (see `examples/resign.yaml` /
   `explorer-empty` ("No results"), and `opening-explorer-toolbar`
   (`flip-board-button`, ‹ ›). `header-back` returns to the analysis,
   on the line explored (or to the Menu).
+- **Play Stockfish** (New Game's `play-stockfish-button`): the sheet
+  `engine-game-sheet` - `engine-level-<1-8>`, `color-<white|random|black>`,
+  `engine-clock-untimed` or `engine-clock-<initial seconds>-<increment>`
+  (e.g. `engine-clock-300-0`: Maestro reads ids as regexes, so no `+`),
+  `engine-takebacks-switch`, `engine-hints-switch`, `engine-game-play`,
+  and with a game in progress `engine-game-in-progress` /
+  `engine-game-resume`. The game: `game-header-title`, the move list,
+  `engine-status` (or `engine-error` with `engine-retry`), and the toolbar's
+  `toolbar-resign-button`, `takeback-button`, `hint-button`; its result card
+  has `rematch-button` and `analyse-button`. The first game downloads the
+  engine - give the first reply a few minutes on a slow network.
 - **Challenge sheet**: `challenge-sheet`, `challenge-time-<label>` (e.g.
   `challenge-time-3+2`), `challenge-rated-switch`,
   `send-challenge-button`, `challenge-error`.

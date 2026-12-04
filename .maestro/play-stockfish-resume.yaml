@@ -1,0 +1,39 @@
+appId: ${APP_ID}
+tags:
+  - engine
+---
+# A game against Stockfish carries on after leaving it: New Game's sheet
+# offers it, and Continue opens it where it was.
+- runFlow: common/to-new-game.yaml
+- tapOn:
+    id: "play-stockfish-button"
+- tapOn:
+    id: "engine-level-1"
+- tapOn:
+    id: "color-white"
+- tapOn:
+    id: "engine-game-play"
+- tapOn:
+    id: "square-d2"
+- tapOn:
+    id: "square-d4"
+- extendedWaitUntil:
+    visible:
+      id: "move-2"
+    timeout: 180000
+
+- tapOn:
+    id: "game-header-back"
+- tapOn:
+    id: "play-stockfish-button"
+- assertVisible:
+    id: "engine-game-in-progress"
+- tapOn:
+    id: "engine-game-resume"
+- extendedWaitUntil:
+    visible:
+      id: "move-1"
+      text: "d4"
+    timeout: 10000
+- assertVisible:
+    id: "move-2"
