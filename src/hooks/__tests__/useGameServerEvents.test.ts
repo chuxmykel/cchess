@@ -25,6 +25,9 @@ function makeFakeGame(
     movableColor: 'w',
     pendingPromotion: null,
     lastMove: null,
+    uciMoves: [],
+    sanMoves: [],
+    endReason: null,
     attemptMove: jest.fn().mockReturnValue({
       status: 'ok',
       move: { from: 'e7', to: 'e5', piece: 'p', color: 'b' },
@@ -32,6 +35,7 @@ function makeFakeGame(
     promoteTo: jest.fn(),
     cancelPromotion: jest.fn(),
     resetTo: jest.fn(),
+    takeBack: jest.fn(),
     ...overrides,
   };
 }

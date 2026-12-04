@@ -2,6 +2,7 @@ import { Chess, Color, Move, PieceSymbol, Square } from 'chess.js';
 
 import {
   AppliedMove,
+  BoardEndReason,
   DomainMove,
   DomainPiece,
   LegalTargets,
@@ -198,5 +199,32 @@ export class ChessEngine {
 
   getFen(): string {
     return this.game.fen();
+  }
+
+  /** Why the game is over, or null while it isn't. */
+  getEndReason(): BoardEndReason | null {
+    if (this.game.isCheckmate()) return 'checkmate';
+    if (this.game.isStalemate()) return 'stalemate';
+    if (this.game.isInsufficientMaterial()) return 'insufficient-material';
+    if (this.game.isThreefoldRepetition()) return 'threefold-repetition';
+    if (this.game.isDrawByFiftyMoves()) return 'fifty-move-rule';
+    return null;
+  }
+
+  /** The moves played since the position it started from, in UCI. */
+  getUciMoves(): string[] {
+    return this.game
+      .history({ verbose: true })
+      .map((move) => move.from + move.to + (move.promotion ?? ''));
+  }
+
+  /** The moves played, as a move list shows them. */
+  getSanMoves(): string[] {
+    return this.game.history();
+  }
+
+  /** Takes the last move back; false when there's none. */
+  undo(): boolean {
+    return this.game.undo() !== null;
   }
 }

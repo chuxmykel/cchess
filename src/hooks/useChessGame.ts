@@ -91,7 +91,21 @@ export type ChessGameOptions = {
   // Every move the game makes - tapped, dragged, promoted or played for it -
   // with the position it reached.
   onMoveApplied?: (move: AppliedMove, fen: string) => void;
+  // Moves already played from `fen`, in UCI - a game resumed - replayed
+  // rather than loaded as a position, so its history counts: a threefold
+  // repetition, the moves to take back.
+  initialMoves?: readonly string[];
 };
+
+function replay(engine: ChessEngine, uciMoves: readonly string[]) {
+  for (const uci of uciMoves) {
+    engine.attemptMove(
+      uci.slice(0, 2) as Square,
+      uci.slice(2, 4) as Square,
+      uci[4] as PieceSymbol | undefined,
+    );
+  }
+}
 
 export function useChessGame(fen?: string, options: ChessGameOptions = {}) {
   // `engineRef` follows React's own documented lazy-ref-init pattern
@@ -108,6 +122,7 @@ export function useChessGame(fen?: string, options: ChessGameOptions = {}) {
   const engineRef = useRef<ChessEngine | null>(null);
   if (!engineRef.current) {
     engineRef.current = new ChessEngine(fen);
+    replay(engineRef.current, options.initialMoves ?? []);
   }
   const engine = engineRef.current;
 
@@ -177,6 +192,21 @@ export function useChessGame(fen?: string, options: ChessGameOptions = {}) {
     [engine],
   );
 
+  /** Takes back the last `plies` moves, or as many as there are. */
+  const takeBack = useCallback(
+    (plies: number) => {
+      for (let i = 0; i < plies && engine.undo(); i++);
+      dispatch({
+        type: 'POSITION_RESET',
+        pieces: engine.getBoardSnapshot(),
+        turn: engine.getTurn(),
+        legalTargets: engine.getLegalTargets(),
+        isGameOver: engine.isGameOver(),
+      });
+    },
+    [engine],
+  );
+
   const promoteTo = useCallback(
     (piece: PieceSymbol) => {
       const { pendingPromotion } = stateRef.current;
@@ -207,12 +237,20 @@ export function useChessGame(fen?: string, options: ChessGameOptions = {}) {
       movableColor: state.isGameOver ? null : state.turn,
       pendingPromotion: state.pendingPromotion,
       lastMove: state.lastMove,
+      // The moves played since `fen` - see the note on `fen` above.
+      // eslint-disable-next-line react-hooks/refs
+      uciMoves: engine.getUciMoves(),
+      // eslint-disable-next-line react-hooks/refs
+      sanMoves: engine.getSanMoves(),
+      // eslint-disable-next-line react-hooks/refs
+      endReason: engine.getEndReason(),
       attemptMove,
       promoteTo,
       cancelPromotion,
       resetTo,
+      takeBack,
     }),
-    [state, engine, attemptMove, promoteTo, cancelPromotion, resetTo],
+    [state, engine, attemptMove, promoteTo, cancelPromotion, resetTo, takeBack],
   );
 }
 
