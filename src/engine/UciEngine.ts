@@ -11,6 +11,8 @@ import {
   UciTransport,
 } from './types';
 
+export const FULL_SKILL_LEVEL = 20;
+
 type Search = {
   request: AnalysisRequest;
   onUpdate: (update: EngineUpdate) => void;
@@ -30,6 +32,9 @@ export class UciEngine implements AnalysisEngine {
   private busy = false;
   private active: Search | null = null;
   private pending: Search | null = null;
+  // Stockfish's own until set: a game's weaker level is set back before the
+  // next search that leaves it out.
+  private skillLevel = FULL_SKILL_LEVEL;
 
   constructor(
     private readonly transport: UciTransport,
@@ -66,6 +71,11 @@ export class UciEngine implements AnalysisEngine {
     this.active = search;
     this.busy = true;
     const { fen, multiPv, limit } = search.request;
+    const skillLevel = search.request.skillLevel ?? FULL_SKILL_LEVEL;
+    if (skillLevel !== this.skillLevel) {
+      this.transport.send(`setoption name Skill Level value ${skillLevel}`);
+      this.skillLevel = skillLevel;
+    }
     this.transport.send(`setoption name MultiPV value ${multiPv}`);
     this.transport.send(`position fen ${fen}`);
     this.transport.send(goCommand(limit));
@@ -101,14 +111,14 @@ export class UciEngine implements AnalysisEngine {
         const search = this.active;
         this.busy = false;
         this.active = null;
-        if (search) this.report(search, true);
+        if (search) this.report(search, true, message.move);
         this.startPending();
         break;
       }
     }
   }
 
-  private report(search: Search, done: boolean) {
+  private report(search: Search, done: boolean, bestMove?: string | null) {
     search.onUpdate({
       fen: search.request.fen,
       depth: search.depth,
@@ -116,6 +126,7 @@ export class UciEngine implements AnalysisEngine {
         .filter((line) => line.multipv <= search.request.multiPv)
         .sort((a, b) => a.multipv - b.multipv),
       done,
+      ...(done && { bestMove }),
     });
   }
 }
