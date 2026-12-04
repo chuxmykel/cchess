@@ -25,14 +25,14 @@ export type EngineLevel = {
 const MOVETIME_MS = 1000;
 
 export const ENGINE_LEVELS: readonly EngineLevel[] = [
-  { level: 1, skillLevel: 0, depth: 1, randomMoveChance: 0.15, elo: 0 },
-  { level: 2, skillLevel: 3, depth: 1, randomMoveChance: 0, elo: 0 },
-  { level: 3, skillLevel: 5, depth: 2, randomMoveChance: 0, elo: 0 },
-  { level: 4, skillLevel: 8, depth: 3, randomMoveChance: 0, elo: 0 },
-  { level: 5, skillLevel: 11, depth: 4, randomMoveChance: 0, elo: 0 },
-  { level: 6, skillLevel: 13, depth: 5, randomMoveChance: 0, elo: 0 },
-  { level: 7, skillLevel: 15, depth: 6, randomMoveChance: 0, elo: 0 },
-  { level: 8, skillLevel: 17, depth: 8, randomMoveChance: 0, elo: 0 },
+  { level: 1, skillLevel: 0, depth: 1, randomMoveChance: 0.05, elo: 1050 },
+  { level: 2, skillLevel: 3, depth: 1, randomMoveChance: 0, elo: 1250 },
+  { level: 3, skillLevel: 5, depth: 2, randomMoveChance: 0, elo: 1450 },
+  { level: 4, skillLevel: 8, depth: 3, randomMoveChance: 0, elo: 1650 },
+  { level: 5, skillLevel: 11, depth: 4, randomMoveChance: 0, elo: 1750 },
+  { level: 6, skillLevel: 13, depth: 5, randomMoveChance: 0, elo: 1900 },
+  { level: 7, skillLevel: 15, depth: 6, randomMoveChance: 0, elo: 2050 },
+  { level: 8, skillLevel: 17, depth: 7, randomMoveChance: 0, elo: 2200 },
 ].map((level) => ({ ...level, movetimeMs: MOVETIME_MS }));
 
 export const DEFAULT_ENGINE_LEVEL = 3;
