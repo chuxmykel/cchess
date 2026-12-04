@@ -1,17 +1,13 @@
 #!/bin/sh
-# A screen recording as a README GIF:
+# A screen recording as a README GIF: sped up (Maestro leaves pauses between
+# steps), 10 frames a second, with a palette made for the clip and only the
+# changed part of each frame redrawn, which keeps a still screen small.
 #
-#   scripts/demo/to-gif.sh in.mp4 out.gif [speed] [width]
-#
-# Played `speed` times as fast (1.5 unless given - Maestro's steps leave
-# pauses between them), 10 frames a second, `width` pixels wide (480 -
-# shown at 300 in the README, sharp on a retina screen), with a palette made
-# for this clip: ffmpeg's two-pass palettegen/paletteuse, only the parts of
-# each frame that changed redrawn, which keeps a mostly still screen small.
+#   scripts/demo/to-gif.sh in.mp4 out.gif [speed (1.5)] [width (480)]
 set -eu
-
-in=$1
-out=$2
+usage="usage: to-gif.sh in.mp4 out.gif [speed] [width]"
+in=${1:?$usage}
+out=${2:?$usage}
 speed=${3:-1.5}
 width=${4:-480}
 
