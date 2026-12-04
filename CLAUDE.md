@@ -32,6 +32,7 @@ scripts/demo/record.sh   # the README's demo GIFs and screenshots, recorded afre
 
 npm run lint             # eslint . (flat config: eslint-config-expo + prettier)
 npm run lint:fix
+npm run lint:shell       # shellcheck every script (in Docker)
 npm run format           # prettier --write .
 npm run format:check
 ```

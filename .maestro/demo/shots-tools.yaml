@@ -22,6 +22,9 @@ tags:
     id: "appearance-row"
 - tapOn:
     id: "color-scheme-light"
+- scrollUntilVisible:
+    element:
+      id: "board-theme-wood"
 - tapOn:
     id: "board-theme-wood"
 - runFlow: common/pause.yaml
