@@ -20,13 +20,6 @@ dress_simulator() {
     --batteryState charged --batteryLevel 100
 }
 
-# iOS 27's lock screen crashes over and over on the simulator, each crash a
-# macOS dialog over the recording.
-turn_off_posterboard() {
-  xcrun simctl spawn "$device" launchctl disable "user/$(id -u)/com.apple.PosterBoard" 2>/dev/null || true
-  xcrun simctl spawn "$device" launchctl bootout "user/$(id -u)/com.apple.PosterBoard" 2>/dev/null || true
-}
-
 # play first: review is of the game it wins. The first Maestro session on a
 # freshly booted simulator can take minutes to start its driver.
 run_demo_flows() {
@@ -65,7 +58,6 @@ save_screenshots() {
 rm -rf "$logs"
 device=$(boot_simulator "${IOS_DEVICE:-iPhone 18 Pro}")
 dress_simulator
-turn_off_posterboard
 run_demo_flows
 save_gifs
 save_screenshots
