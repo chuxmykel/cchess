@@ -6,7 +6,8 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
   score and a line half way marking level, in the theme's accent - across the board above or below it, or beside it from white's
   end, as the settings say, the board narrowing for it; it keeps the last
   score while the next position's comes, so stepping through glides from
-  one to the next), `EngineLines` (0-3 lines, each its score chip -
+  one to the next; on the analysis board a pasted PGN's eval stands in
+  until the engine has its own), `EngineLines` (0-3 lines, each its score chip -
   to one decimal - and as much of its SAN as fits, numbered, the numbers
   lighter than the moves as in `VariationMoveList`, a tap playing its
   first move; the depth - or the engine's download

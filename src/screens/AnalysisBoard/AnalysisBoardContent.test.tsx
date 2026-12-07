@@ -13,6 +13,7 @@ import { makeFakeEngine } from '../../testUtils/fakeEngine';
 import { settleAnimations } from '../../testUtils/pieceGestures';
 import { withSafeArea } from '../../testUtils/safeArea';
 import { ExplorerLine } from '../../hooks/useExplorerLine';
+import { ImportedMove } from '../../domain/moveNotes';
 import { sendMessage } from '../../network/restClient';
 import { makeFriend, makeSocial } from '../../testUtils/social';
 
@@ -50,12 +51,14 @@ describe('AnalysisBoardContent', () => {
 
   async function renderAnalysis({
     uciMoves = [] as string[],
+    importedMoves,
     status,
     settings,
     explorerLine,
     onReview,
   }: {
     uciMoves?: string[];
+    importedMoves?: ImportedMove[];
     onReview?: () => void;
     status?: EngineStatus;
     explorerLine?: ExplorerLine;
@@ -84,7 +87,7 @@ describe('AnalysisBoardContent', () => {
         <AnalysisSettingsProvider>
           <EngineContext.Provider value={value}>
             <AnalysisBoardContent
-              start={{ startFen: DEFAULT_POSITION, uciMoves }}
+              start={{ startFen: DEFAULT_POSITION, uciMoves, importedMoves }}
               initialOrientation="w"
               width={width}
               onNewAnalysis={jest.fn()}
@@ -175,6 +178,23 @@ describe('AnalysisBoardContent', () => {
     expect(boardTester(screen).arrows()).toEqual(
       expect.arrayContaining(['e2e4', 'd2d4']),
     );
+  });
+
+  it("puts the engine's eval in place of a pasted game's once it has one", async () => {
+    const { screen, main } = await renderAnalysis({
+      importedMoves: [{ uci: 'e2e4', notes: { eval: { kind: 'cp', cp: 18 } } }],
+    });
+    expect(screen.getByTestId('eval-bar-score')).toHaveTextContent('+0.2');
+
+    await act(async () => jest.advanceTimersByTime(SETTLE_MS));
+    await act(async () =>
+      main.report({
+        depth: 20,
+        done: true,
+        lines: [{ multipv: 1, score: { kind: 'cp', cp: -40 }, pv: ['e7e5'] }],
+      }),
+    );
+    expect(screen.getByTestId('eval-bar-score')).toHaveTextContent('-0.4');
   });
 
   it('analyses the new position once a move is played', async () => {

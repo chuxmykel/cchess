@@ -153,7 +153,13 @@ const AnalysisBoardContent: React.FC<AnalysisBoardContentProps> = ({
   const boardWidth = isBarBeside ? width - EVAL_BAR_THICKNESS : width;
   const evalBar = (
     <EvalBar
-      score={over ?? (best.stale ? null : best.lines[0]?.score) ?? null}
+      // A pasted PGN's eval until the engine has its own.
+      score={
+        over ??
+        (best.stale ? null : best.lines[0]?.score) ??
+        current.notes?.eval ??
+        null
+      }
       direction={isBarBeside ? 'vertical' : 'horizontal'}
       orientation={orientation}
     />
