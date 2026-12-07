@@ -110,14 +110,28 @@ export function useEngineGame(saved: SavedEngineGame) {
   const isOver = result !== null;
   const enginesTurn = !isOver && game.turn === engineColor;
 
+  // Whether the engine slips in a position is settled once: a retried
+  // engine plays the same kind of move.
+  const slipDecision = useRef<{ fen: string; slip: string | null } | null>(
+    null,
+  );
+
   // The engine's reply, on its turn.
   const { attemptMove } = game;
   useEffect(() => {
     if (!enginesTurn || !engine) return;
     const startedAt = Date.now();
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const slip =
-      Math.random() < level.randomMoveChance ? randomLegalMove(game.fen) : null;
+    if (slipDecision.current?.fen !== game.fen) {
+      slipDecision.current = {
+        fen: game.fen,
+        slip:
+          Math.random() < level.randomMoveChance
+            ? randomLegalMove(game.fen)
+            : null,
+      };
+    }
+    const { slip } = slipDecision.current;
     if (slip) {
       const { from, to, promotion } = splitUci(slip);
       timer = setTimeout(() => attemptMove(from, to, promotion), MIN_REPLY_MS);

@@ -23,9 +23,8 @@ function newGame(overrides: Partial<SavedEngineGame> = {}): SavedEngineGame {
   };
 }
 
-async function renderGame(saved: SavedEngineGame) {
-  const engine = makeFakeEngine();
-  const context = {
+function engineContext(engine: ReturnType<typeof makeFakeEngine>) {
+  return {
     status: {
       kind: 'ready' as const,
       engines: { main: engine, threat: makeFakeEngine() },
@@ -33,6 +32,11 @@ async function renderGame(saved: SavedEngineGame) {
     acquire: () => () => {},
     retry: jest.fn(),
   };
+}
+
+async function renderGame(saved: SavedEngineGame) {
+  const engine = makeFakeEngine();
+  let context = engineContext(engine);
   const hook = await renderHook(() => useEngineGame(saved), {
     wrapper: ({ children }) => (
       <EngineContext.Provider value={context}>
@@ -40,7 +44,14 @@ async function renderGame(saved: SavedEngineGame) {
       </EngineContext.Provider>
     ),
   });
-  return { ...hook, engine };
+  // The engine started again, as a retry does.
+  async function restartEngine() {
+    const restarted = makeFakeEngine();
+    context = engineContext(restarted);
+    await hook.rerender(undefined);
+    return restarted;
+  }
+  return { ...hook, engine, restartEngine };
 }
 
 const FIFTEEN_TEN = { initialSeconds: 900, incrementSeconds: 10 };
@@ -292,6 +303,22 @@ describe('useEngineGame', () => {
 
     expect(engine.analyse).not.toHaveBeenCalled();
     expect(result.current.board.uciMoves).toHaveLength(2);
+    random.mockRestore();
+  });
+
+  it('keeps to its choice of a random move or not when the engine restarts', async () => {
+    const random = jest.spyOn(Math, 'random').mockReturnValue(0.99);
+    const saved = newGame();
+    saved.settings = { ...saved.settings, level: 1 };
+    const { result, engine, restartEngine } = await renderGame(saved);
+    await act(() => {
+      result.current.board.attemptMove('e2', 'e4');
+    });
+    expect(engine.analyse).toHaveBeenCalled();
+
+    random.mockReturnValue(0);
+    const restarted = await restartEngine();
+    expect(restarted.analyse).toHaveBeenCalled();
     random.mockRestore();
   });
 });
