@@ -89,8 +89,8 @@ const PasteGame: React.FC<PasteGameProps> = ({ navigation }) => {
           </Text>
         )}
         <Text style={styles.hint}>
-          A PGN&apos;s main line is analysed; its variations and comments
-          aren&apos;t brought in.
+          A PGN comes in with its variations, marks and comments, and any clock
+          times and evals it has.
         </Text>
       </ScrollView>
       {/* Pinned under what's pasted, however long - and over the keyboard
