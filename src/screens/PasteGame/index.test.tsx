@@ -22,12 +22,12 @@ describe('PasteGame', () => {
     expect(screen.getByTestId('paste-game-analyse')).toBeTruthy();
   });
 
-  it('analyses a pasted PGN', async () => {
+  it('analyses a pasted PGN, with its variations and notes', async () => {
     const { screen, navigation } = await renderPaste();
 
     await fireEvent.changeText(
       screen.getByTestId('paste-game-input'),
-      '1. e4 e5 2. Nf3',
+      '1. e4 e5?! {Risky.} (1... c5) 2. Nf3',
     );
     await fireEvent.press(screen.getByTestId('paste-game-analyse'));
 
@@ -36,6 +36,15 @@ describe('PasteGame', () => {
         kind: 'import',
         startFen: DEFAULT_POSITION,
         uciMoves: ['e2e4', 'e7e5', 'g1f3'],
+        importedMoves: [
+          { uci: 'e2e4' },
+          {
+            uci: 'e7e5',
+            notes: { glyph: '?!', comment: 'Risky.' },
+            variations: [[{ uci: 'c7c5' }]],
+          },
+          { uci: 'g1f3' },
+        ],
         game: {
           white: { name: null, rating: null },
           black: { name: null, rating: null },

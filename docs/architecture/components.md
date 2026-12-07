@@ -11,8 +11,9 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
   lighter than the moves as in `VariationMoveList`, a tap playing its
   first move; the depth - or the engine's download
   progress, starting, or a retry), `OpeningName`, `VariationMoveList` (the moves wrapping like
-  text, variations bracketed in smaller type, scrolled to keep the current
-  move in view; a tap goes there, a long
+  text, variations bracketed in smaller type, a PGN's marks in the colors
+  of the review's classes and its comments after their moves, scrolled to
+  keep the current move in view; a tap goes there, a long
   press opens Promote variation / Delete from here), `PositionEditor`
   (`SetupBoard` tapped with a piece from the palette or the eraser - or,
   with the hand, its pieces dragged anywhere, off the board to take them

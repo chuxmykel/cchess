@@ -45,6 +45,7 @@ const PasteGame: React.FC<PasteGameProps> = ({ navigation }) => {
         kind: 'import',
         startFen: result.startFen,
         uciMoves: result.uciMoves,
+        ...(result.moves && { importedMoves: result.moves }),
         ...(result.game && { game: result.game }),
       },
     });

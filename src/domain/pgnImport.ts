@@ -2,7 +2,15 @@ import { parseGame, type ParseTree } from '@mliebelt/pgn-parser';
 import { Chess, DEFAULT_POSITION, validateFen } from 'chess.js';
 
 import { uciOf } from './analysisTree';
-import { glyphOf, MoveNotes, parseClock, parseEval } from './moveNotes';
+import {
+  glyphOf,
+  ImportedMove,
+  MoveNotes,
+  parseClock,
+  parseEval,
+} from './moveNotes';
+
+export type { ImportedMove };
 
 // A side of a game brought in, as its PGN's tags name it - null where they
 // don't say.
@@ -14,14 +22,6 @@ export type ImportedGame = {
   white: ImportedPlayer;
   black: ImportedPlayer;
   result: 'white' | 'black' | 'draw' | null;
-};
-
-// A move a PGN played, with what it says of it, and the lines it gives in
-// its place - each from the position before it.
-export type ImportedMove = {
-  uci: string;
-  notes?: MoveNotes;
-  variations?: ImportedMove[][];
 };
 
 // `moves`: a PGN's moves, its variations and notes too; `uciMoves`, the

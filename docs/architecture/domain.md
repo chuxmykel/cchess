@@ -60,11 +60,14 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
     - `analysisTree.ts` - an analysis's moves as an immutable tree:
       each `AnalysisNode` is a position (its move, FEN and ply, counted
       as the FEN does so a set-up position numbers on), its first child
-      the line it continues, any others variations. `addMove` goes to a
-      move already there rather than adding it twice; plus
-      `treeFromMoves`, `pathTo`, `lineThrough`, `promoteVariation`,
-      `deleteFrom`, and `toMoveListTokens` - the move list as it reads,
-      variations in brackets after the move they replace.
+      the line it continues, any others variations, and its `notes` what
+      a PGN brought in said of its move. `addMove` goes to a move already
+      there rather than adding it twice; plus `treeFromMoves`,
+      `treeFromImport` (a PGN's moves, variations and notes), `pathTo`,
+      `lineThrough`, `promoteVariation`, `deleteFrom`, and
+      `toMoveListTokens` - the move list as it reads, variations in
+      brackets after the move they replace, a PGN's mark with its move
+      and its comment straight after.
     - `uci.ts` - `parseUciLine`: the UCI lines analysis uses (`info` with
       a score and a line of moves, `bestmove`, the handshake).
     - `evalScore.ts` - `EngineScore`, always from white's side
@@ -84,11 +87,16 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
       players' names and Elo and the result, from its tags.
     - `moveNotes.ts` - `MoveNotes`, what a PGN says of a move: its mark
       (`glyphOf` its NAGs), a comment, the clock after it and an eval,
-      from lichess's `[%clk]` and `[%eval]` (`parseClock`, `parseEval`).
+      from lichess's `[%clk]` and `[%eval]` (`parseClock`, `parseEval`,
+      and back: `notesComment`); `ImportedMove`, a PGN's move with its
+      notes and variations; and `GLYPH_CLASSES`, the review's class of
+      move each mark takes its colors from.
     - `pgnExport.ts` - `analysisToPgn(tree)`: an analysis as a PGN, to
       share - the Seven Tag Roster left unknown, `SetUp`/`FEN` for a
       set-up start, and its variations in brackets (`toMoveListTokens`'
-      numbering).
+      numbering), with a PGN's marks, and its comments, clock times and
+      evals in a comment after each move (`notesComment`) - so a pasted
+      game shared again keeps them.
     - `positionSetup.ts` - a position set up by hand: `setupToFen`/
       `setupFromFen`, `availableCastling` (king and rook on their
       squares), and `validateSetup` (one king a side, no pawns on the back

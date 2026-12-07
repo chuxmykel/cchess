@@ -1,6 +1,7 @@
 import { Chess, Color, PieceSymbol, Square } from 'chess.js';
 
 import { plyCountFromFen } from './fen';
+import { ImportedMove, MoveGlyph, MoveNotes } from './moveNotes';
 
 // A move in an analysis, with what the board and the move list need of it.
 export type TreeMove = {
@@ -26,6 +27,8 @@ export type AnalysisNode = {
   // position set up mid-game numbers its moves on from there.
   ply: number;
   children: string[];
+  // What a PGN brought in said of the move that reached it.
+  notes?: MoveNotes;
 };
 
 export type AnalysisTree = {
@@ -129,6 +132,38 @@ export function treeFromMoves(
     at = added.nodeId;
     line.push(at);
   }
+  return { tree, line };
+}
+
+// A tree of a PGN's moves: its main line, each variation after the move it
+// replaces, and what it says of each move. Returns the main line's
+// positions after the start's, in order.
+export function treeFromImport(
+  startFen: string,
+  moves: ImportedMove[],
+): { tree: AnalysisTree; line: string[] } {
+  let tree = createTree(startFen);
+  const addLine = (fromId: string, line: ImportedMove[]): string[] => {
+    const ids: string[] = [];
+    let at = fromId;
+    for (const move of line) {
+      const added = addMove(tree, at, uciToMoveSpec(move.uci));
+      if (!added) break;
+      tree = added.tree;
+      if (move.notes) {
+        const node = tree.nodes[added.nodeId];
+        tree = {
+          ...tree,
+          nodes: { ...tree.nodes, [node.id]: { ...node, notes: move.notes } },
+        };
+      }
+      for (const variation of move.variations ?? []) addLine(at, variation);
+      at = added.nodeId;
+      ids.push(at);
+    }
+    return ids;
+  };
+  const line = addLine(tree.rootId, moves);
   return { tree, line };
 }
 
@@ -238,7 +273,8 @@ export function deleteFrom(tree: AnalysisTree, id: string): AnalysisTree {
 // The move list as it reads: each line's moves in turn, with a position's
 // variations in brackets straight after the move they're alternatives to.
 // A move is numbered when it's white's, or black's straight after a bracket
-// opens or closes - "3...Nf6".
+// opens or closes, or a comment - "3...Nf6". A PGN's mark goes with its
+// move, and its comment straight after it.
 export type MoveListToken =
   | {
       kind: 'move';
@@ -246,7 +282,9 @@ export type MoveListToken =
       san: string;
       label: string | null;
       depth: number;
+      glyph?: MoveGlyph;
     }
+  | { kind: 'comment'; nodeId: string; text: string; depth: number }
   | { kind: 'open'; depth: number }
   | { kind: 'close'; depth: number };
 
@@ -269,8 +307,18 @@ export function toMoveListTokens(tree: AnalysisTree): MoveListToken[] {
             ? `${moveNumber}...`
             : null,
         depth,
+        ...(node.notes?.glyph && { glyph: node.notes.glyph }),
       });
       numbered = false;
+      if (node.notes?.comment) {
+        tokens.push({
+          kind: 'comment',
+          nodeId: node.id,
+          text: node.notes.comment,
+          depth,
+        });
+        numbered = true;
+      }
       const parent = tree.nodes[node.parentId as string];
       if (parent.children[0] === node.id) {
         for (const variation of parent.children.slice(1)) {

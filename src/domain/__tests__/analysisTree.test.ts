@@ -10,6 +10,7 @@ import {
   pathTo,
   promoteVariation,
   toMoveListTokens,
+  treeFromImport,
   treeFromMoves,
 } from '../analysisTree';
 
@@ -34,10 +35,12 @@ function moveListText(tree: AnalysisTree) {
   return toMoveListTokens(tree)
     .map((token) =>
       token.kind === 'move'
-        ? `${token.label ?? ''}${token.san}`
-        : token.kind === 'open'
-          ? '('
-          : ')',
+        ? `${token.label ?? ''}${token.san}${token.glyph ?? ''}`
+        : token.kind === 'comment'
+          ? `{${token.text}}`
+          : token.kind === 'open'
+            ? '('
+            : ')',
     )
     .join(' ')
     .replace(/\( /g, '(')
@@ -220,6 +223,44 @@ describe('analysisTree', () => {
           (t) => t.kind === 'move' && t.san === 'Nc3',
         ),
       ).toMatchObject({ depth: 2 });
+    });
+  });
+
+  describe("from a PGN's moves", () => {
+    const { tree, line } = treeFromImport(DEFAULT_POSITION, [
+      { uci: 'e2e4', notes: { clockMs: 60_000 } },
+      {
+        uci: 'e7e5',
+        notes: { glyph: '?!', comment: 'Risky.' },
+        variations: [
+          [
+            { uci: 'c7c5' },
+            {
+              uci: 'g1f3',
+              variations: [[{ uci: 'c2c3', notes: { glyph: '!' } }]],
+            },
+          ],
+        ],
+      },
+      { uci: 'g1f3', notes: { comment: 'Solid.' } },
+      { uci: 'b8c6' },
+    ]);
+
+    it('builds the main line, each variation after the move it replaces', () => {
+      expect(line.map((id) => tree.nodes[id].move?.san)).toEqual([
+        'e4',
+        'e5',
+        'Nf3',
+        'Nc6',
+      ]);
+      expect(moveListText(tree)).toBe(
+        '1.e4 e5?! {Risky.} (1...c5 2.Nf3 (2.c3!)) 2.Nf3 {Solid.} 2...Nc6',
+      );
+    });
+
+    it('keeps what the PGN said of each move', () => {
+      expect(tree.nodes[line[0]].notes).toEqual({ clockMs: 60_000 });
+      expect(tree.nodes[line[3]].notes).toBeUndefined();
     });
   });
 });

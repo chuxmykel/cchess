@@ -1,6 +1,11 @@
 import { Chess, DEFAULT_POSITION } from 'chess.js';
 
-import { addMove, treeFromMoves, uciToMoveSpec } from '../analysisTree';
+import {
+  addMove,
+  treeFromImport,
+  treeFromMoves,
+  uciToMoveSpec,
+} from '../analysisTree';
 import { analysisToPgn } from '../pgnExport';
 import { parseImport } from '../pgnImport';
 
@@ -63,5 +68,32 @@ describe('analysisToPgn', () => {
       startFen: fen,
       uciMoves: ['e8d7', 'e2e4', 'd7e6'],
     });
+  });
+
+  it("writes a PGN's marks, comments, clock times and evals back out", () => {
+    const moves = [
+      {
+        uci: 'e2e4',
+        notes: { clockMs: 7_196_000, eval: { kind: 'cp' as const, cp: 18 } },
+      },
+      {
+        uci: 'e7e5',
+        notes: {
+          glyph: '?!' as const,
+          comment: 'Risky.',
+          clockMs: 9_500,
+          eval: { kind: 'mate' as const, moves: 3, winner: 'b' as const },
+        },
+        variations: [[{ uci: 'c7c5', notes: { glyph: '!' as const } }]],
+      },
+      { uci: 'g1f3' },
+    ];
+    const { tree } = treeFromImport(DEFAULT_POSITION, moves);
+    const pgn = analysisToPgn(tree);
+
+    expect(pgn.split('\n\n')[1]).toBe(
+      '1. e4 { [%eval 0.18] [%clk 1:59:56] } e5?! { [%eval #-3] [%clk 0:00:09.5] Risky. } (1... c5!) 2. Nf3 *',
+    );
+    expect(parseImport(pgn)).toMatchObject({ ok: true, moves });
   });
 });

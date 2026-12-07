@@ -11,8 +11,10 @@ import {
   pathTo,
   promoteVariation,
   toMoveListTokens,
+  treeFromImport,
   treeFromMoves,
 } from '../domain/analysisTree';
+import { ImportedMove } from '../domain/moveNotes';
 
 type State = {
   tree: AnalysisTree;
@@ -115,8 +117,10 @@ function reducer(state: State, action: Action): State {
 export type AnalysisStart = {
   startFen: string;
   uciMoves?: string[];
-  // Where to stand to begin with: after this many of `uciMoves` - all of
-  // them when left out.
+  // A PGN's moves, variations and notes and all, in place of `uciMoves`.
+  importedMoves?: ImportedMove[];
+  // Where to stand to begin with: after this many of the main line's
+  // moves - all of them when left out.
   initialPly?: number;
 };
 
@@ -127,10 +131,12 @@ export type AnalysisTreeOptions = {
 };
 
 function init({
-  start: { startFen, uciMoves = [], initialPly },
+  start: { startFen, uciMoves = [], importedMoves, initialPly },
   singleLine = false,
 }: { start: AnalysisStart } & AnalysisTreeOptions): State {
-  const { tree, line } = treeFromMoves(startFen, uciMoves);
+  const { tree, line } = importedMoves
+    ? treeFromImport(startFen, importedMoves)
+    : treeFromMoves(startFen, uciMoves);
   const at = Math.min(initialPly ?? line.length, line.length);
   return {
     tree,
