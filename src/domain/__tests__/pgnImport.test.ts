@@ -121,4 +121,88 @@ describe('parseImport', () => {
       error: 'There are no moves in that PGN.',
     });
   });
+
+  describe("a PGN's annotations", () => {
+    it("brings in lichess's marks, comments, clock times and evals", () => {
+      const result = parseImport(`[Event "FIDE World Chess Championship Match"]
+
+1. e4 { [%eval 0.18] [%clk 1:59:56] } 1... e5 { [%eval 0.22] [%clk 1:59:54] }
+2. Nf3?! { [%eval -0.3] } { Inaccuracy. Nc3 was best. } { [%clk 1:59:49] }
+(2. Nc3 Nf6) 2... Nf6 { [%eval #-3] } 1/2-1/2`);
+
+      expect(result.ok && result.moves).toEqual([
+        {
+          uci: 'e2e4',
+          notes: { clockMs: 7_196_000, eval: { kind: 'cp', cp: 18 } },
+        },
+        {
+          uci: 'e7e5',
+          notes: { clockMs: 7_194_000, eval: { kind: 'cp', cp: 22 } },
+        },
+        {
+          uci: 'g1f3',
+          notes: {
+            glyph: '?!',
+            comment: 'Inaccuracy. Nc3 was best.',
+            clockMs: 7_189_000,
+            eval: { kind: 'cp', cp: -30 },
+          },
+          variations: [[{ uci: 'b1c3' }, { uci: 'g8f6' }]],
+        },
+        {
+          uci: 'g8f6',
+          notes: { eval: { kind: 'mate', moves: 3, winner: 'b' } },
+        },
+      ]);
+    });
+
+    it('reads variations within variations, each from the move it replaces', () => {
+      const result = parseImport(
+        '1. e4 e5 (1... c5 2. Nf3 (2. c3 d5) 2... d6) (1... e6) 2. Nf3 *',
+      );
+
+      expect(result.ok && result.uciMoves).toEqual(['e2e4', 'e7e5', 'g1f3']);
+      expect(result.ok && result.moves[1].variations).toEqual([
+        [
+          { uci: 'c7c5' },
+          {
+            uci: 'g1f3',
+            variations: [[{ uci: 'c2c3' }, { uci: 'd7d5' }]],
+          },
+          { uci: 'd7d6' },
+        ],
+        [{ uci: 'e7e6' }],
+      ]);
+    });
+
+    it("reads the PGN standard's numbered marks and comments before a move", () => {
+      const result = parseImport(
+        '1. e4 $1 e5 $4 ({a better try} 1... c5 $5) *',
+      );
+
+      expect(result.ok && result.moves).toEqual([
+        { uci: 'e2e4', notes: { glyph: '!' } },
+        {
+          uci: 'e7e5',
+          notes: { glyph: '??' },
+          variations: [
+            [{ uci: 'c7c5', notes: { glyph: '!?', comment: 'a better try' } }],
+          ],
+        },
+      ]);
+    });
+
+    it('cuts a variation short where it goes wrong, and keeps the game', () => {
+      const result = parseImport('1. e4 e5 (1... c5 2. Ke3 Nc6) 2. Nf3 *');
+
+      expect(result.ok && result.uciMoves).toEqual(['e2e4', 'e7e5', 'g1f3']);
+      expect(result.ok && result.moves[1].variations).toEqual([
+        [{ uci: 'c7c5' }],
+      ]);
+    });
+
+    it('turns down a main line that goes wrong', () => {
+      expect(parseImport('1. e4 e5 2. Ke3 Nc6 *')).toMatchObject({ ok: false });
+    });
+  });
 });

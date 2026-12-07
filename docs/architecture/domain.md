@@ -76,11 +76,15 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
     - `threat.ts` - `nullMoveFen`: the move passed to the other side, for
       what it threatens; null in check.
     - `pgnImport.ts` - `parseImport(text)`: a pasted FEN or PGN (from its
-      `[FEN]` tag if it has one) as a start and UCI moves; the main line
-      only, its comments taken out first - chess.js can't read two in a
-      row, as lichess writes them - and for a PGN, its `game`
-      (`ImportedGame`): the players' names and Elo and the result, from
-      its tags.
+      `[FEN]` tag if it has one) as a start and UCI moves - the main line -
+      and for a PGN, read by `@mliebelt/pgn-parser` and each move played
+      by chess.js: its `moves` (`ImportedMove`s, each with its variations
+      and notes; a variation that goes wrong is cut short there, a main
+      line that does can't be read), and its `game` (`ImportedGame`): the
+      players' names and Elo and the result, from its tags.
+    - `moveNotes.ts` - `MoveNotes`, what a PGN says of a move: its mark
+      (`glyphOf` its NAGs), a comment, the clock after it and an eval,
+      from lichess's `[%clk]` and `[%eval]` (`parseClock`, `parseEval`).
     - `pgnExport.ts` - `analysisToPgn(tree)`: an analysis as a PGN, to
       share - the Seven Tag Roster left unknown, `SetUp`/`FEN` for a
       set-up start, and its variations in brackets (`toMoveListTokens`'
