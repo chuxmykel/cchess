@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Color } from 'chess.js';
 
 import {
   DEFAULT_ENGINE_GAME_SETUP,
@@ -18,10 +19,41 @@ async function read<T>(key: string): Promise<T | null> {
   }
 }
 
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+const isClock = (value: unknown): value is Record<Color, number> =>
+  isObject(value) && typeof value.w === 'number' && typeof value.b === 'number';
+
+// Enough of a game to carry on with: its settings, its moves, and a clock
+// reading for each move when it's timed.
+function isSavedEngineGame(value: unknown): value is SavedEngineGame {
+  if (!isObject(value) || !isObject(value.settings)) return false;
+  const { settings, moves, clocks } = value;
+  if (
+    typeof settings.level !== 'number' ||
+    (settings.color !== 'w' && settings.color !== 'b') ||
+    !Array.isArray(moves) ||
+    !moves.every((move) => typeof move === 'string')
+  ) {
+    return false;
+  }
+  if (settings.clock === null) return clocks === null;
+  return (
+    isObject(settings.clock) &&
+    Array.isArray(clocks) &&
+    clocks.length === moves.length + 1 &&
+    clocks.every(isClock)
+  );
+}
+
 // The game against Stockfish being played, to carry on with - null when
-// there's none, or it can't be read.
-export function loadEngineGame(): Promise<SavedEngineGame | null> {
-  return read<SavedEngineGame>(GAME_KEY);
+// there's none, or it can't be read. One that can't is cleared.
+export async function loadEngineGame(): Promise<SavedEngineGame | null> {
+  const saved = await read<unknown>(GAME_KEY);
+  if (isSavedEngineGame(saved)) return saved;
+  if (saved !== null) await clearEngineGame();
+  return null;
 }
 
 export async function saveEngineGame(game: SavedEngineGame): Promise<void> {

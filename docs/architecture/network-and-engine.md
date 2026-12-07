@@ -31,8 +31,8 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
   review's, the same way), and `newGameSettingsStorage.ts` (the time
   control New Game last started with - `useLastTimeControl` - the default
   if it's no longer offered), and `engineGameStorage.ts` (the game
-  against Stockfish being played, to carry on with, and the last game's
-  setup). `restClient.ts`'s `getGameReview` (null when
+  against Stockfish being played, to carry on with - one that isn't a
+  whole game is cleared - and the last game's setup). `restClient.ts`'s `getGameReview` (null when
   there's none) and `saveGameReview` keep reviews on the server; game
   summaries carry each side's `accuracy` once reviewed.
 
