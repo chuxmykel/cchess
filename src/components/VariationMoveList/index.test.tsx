@@ -3,6 +3,7 @@ import { ScrollView } from 'react-native';
 
 import VariationMoveList from '.';
 import { MoveListToken } from '../../domain/analysisTree';
+import { lightTheme } from '../../theme';
 
 // 1. e4 e5 (1... c5) 2. Nf3
 const TOKENS: MoveListToken[] = [
@@ -144,6 +145,40 @@ describe('VariationMoveList', () => {
       await goTo('2');
 
       expect(scrollTo).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("a PGN's marks and comments", () => {
+    const annotated: MoveListToken[] = [
+      { kind: 'move', nodeId: '1', san: 'e4', label: '1.', depth: 0 },
+      {
+        kind: 'move',
+        nodeId: '2',
+        san: 'e5',
+        label: null,
+        depth: 0,
+        glyph: '??',
+      },
+      { kind: 'comment', nodeId: '2', text: 'A blunder.', depth: 0 },
+    ];
+
+    it("shows a mark in its class's colors, and a comment after its move", async () => {
+      const onSelect = jest.fn();
+      const screen = await render(
+        <VariationMoveList
+          tokens={annotated}
+          currentId="1"
+          onSelect={onSelect}
+          onLongPress={jest.fn()}
+        />,
+      );
+
+      expect(screen.getByTestId('analysis-glyph-2')).toHaveTextContent('??');
+      expect(screen.getByTestId('analysis-glyph-2')).toHaveStyle({
+        color: lightTheme.colors.moveClass.blunder,
+      });
+      await fireEvent.press(screen.getByTestId('analysis-comment-2'));
+      expect(onSelect).toHaveBeenCalledWith('2');
     });
   });
 });

@@ -1,4 +1,6 @@
-# Pasting a PGN from the Menu tab analyses its game, its opening named.
+# Pasting a PGN from the Menu tab analyses its game, its opening named,
+# with what the PGN says of its moves: a mark and a comment in the move
+# list, its variation, and the clock time it gives.
 appId: ${APP_ID}
 ---
 - runFlow: common/launch-fresh.yaml
@@ -8,13 +10,13 @@ appId: ${APP_ID}
     retryTapIfNoChange: true
 - tapOn:
     id: "paste-game-input"
-- inputText: "1. e4 e5 2. Nf3 Nc6 3. Bb5"
+- inputText: "1. e4 e5 2. Nf3?! {Early.} (2. Nc3) Nc6 3. Bb5 {[%clk 0:01:00]}"
 - runFlow:
     file: common/typed.yaml
     env:
       FIELD: "paste-game-input"
-      INPUT: "1. e4 e5 2. Nf3 Nc6 3. Bb5"
-      TEXT: "1. e4 e5 2. Nf3 Nc6 3. Bb5"
+      INPUT: "1. e4 e5 2. Nf3?! {Early.} (2. Nc3) Nc6 3. Bb5 {[%clk 0:01:00]}"
+      TEXT: ".*Bb5 .*0:01:00.*"
 # Analyse is pinned above the keyboard, so there's no closing it first -
 # on Android that's a back press, which leaves the screen when no
 # on-screen keyboard is up.
@@ -23,3 +25,10 @@ appId: ${APP_ID}
 - assertVisible:
     id: "analysis-board"
 - assertVisible: ".*Ruy Lopez.*"
+# Text asserted is a regex: the mark's characters escaped.
+- assertVisible: "2\\. Nf3\\?!"
+- assertVisible: "Early\\."
+- assertVisible: "2. Nc3"
+- assertVisible:
+    id: "pgn-clock-w"
+    text: "White 1:00"

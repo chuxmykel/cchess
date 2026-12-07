@@ -131,7 +131,7 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
     render for the tree and then another for the board made every step lag), `useAnalysisSource` (what an
     analysis starts from - new, set up, a game fetched by id at a ply,
     from your side, or moves brought in - at a ply, and with a pasted
-    PGN's `game`), `useEngineAnalysis` (an engine's
+    PGN's `importedMoves`, variations and notes and all, and its `game`), `useEngineAnalysis` (an engine's
     best lines for a position, as SAN with formatted scores: waits 150ms on
     a position before searching, shows progress four times a second, and
     keeps the last position's lines, marked `stale`, until this one's
@@ -154,8 +154,9 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
     `useImportedGameReview(imported, strength)` - the same for a game
     brought in (a pasted PGN), from its own start, analysed each time and
     kept nowhere, its players made from the PGN's tags; both give a
-    `ReviewedGame` (seed, players, result, and a live game's `clock` -
-    none for a daily game or a pasted PGN) rather than a snapshot. `useReviewStepper` - the summary, then Next playing every move on the
+    `ReviewedGame` (seed, players, result, and its `clock` - a live
+    game's, or a pasted PGN's from its clock times; none for a daily game)
+    rather than a snapshot. `useReviewStepper` - the summary, then Next playing every move on the
     board, a move every 0.17s, stopping at each key moment (tapped as they
     play, Skip, straight there) and then through the closing cards, which
     come after the last move; wherever ‹ ›, the move list or a scroll along

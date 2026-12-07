@@ -98,6 +98,43 @@ describe('AnalysisBoard', () => {
     });
   });
 
+  it("shows a pasted game's clocks at the position on the board", async () => {
+    const { screen } = await renderBoard({
+      kind: 'import',
+      startFen: DEFAULT_POSITION,
+      uciMoves: ['e2e4', 'e7e5'],
+      importedMoves: [
+        { uci: 'e2e4', notes: { clockMs: 7_196_000 } },
+        { uci: 'e7e5', notes: { clockMs: 1_287_000 } },
+      ],
+      game: {
+        white: { name: 'Ann', rating: null },
+        black: { name: null, rating: null },
+        result: null,
+      },
+    });
+
+    expect(screen.getByTestId('pgn-clock-w')).toHaveTextContent('Ann 1:59:56');
+    expect(screen.getByTestId('pgn-clock-b')).toHaveTextContent('Black 21:27');
+  });
+
+  it("shows a pasted game's eval until the engine has its own", async () => {
+    const { screen } = await renderBoard({
+      kind: 'import',
+      startFen: DEFAULT_POSITION,
+      uciMoves: ['e2e4', 'e7e5'],
+      importedMoves: [
+        { uci: 'e2e4', notes: { eval: { kind: 'cp', cp: 18 } } },
+        {
+          uci: 'e7e5',
+          notes: { eval: { kind: 'mate', moves: 3, winner: 'b' } },
+        },
+      ],
+    });
+
+    expect(screen.getByTestId('eval-bar-score')).toHaveTextContent('-#3');
+  });
+
   it.each<[string, AnalysisSource]>([
     ['a new analysis', { kind: 'new' }],
     [

@@ -3,7 +3,9 @@ import { Color, DEFAULT_POSITION } from 'chess.js';
 
 import { useAuthSession } from '../context/AuthSessionContext';
 import { treeFromMoves, uciOf } from '../domain/analysisTree';
+import type { ImportedMove } from '../domain/moveNotes';
 import type { ImportedGame } from '../domain/pgnImport';
+import type { ReviewClock } from '../domain/review/time';
 import { colorPlayedBy } from '../domain/players';
 import { GameSnapshot, GameUserSummary } from '../network/socketEvents';
 import { getGame } from '../network/restClient';
@@ -12,8 +14,9 @@ import { AnalysisStart } from './useAnalysisTree';
 // What an analysis starts from: an empty board; a position being set up
 // (`fen` to start the editor from); a game played here, at `ply` moves in
 // (its end, left out); or moves and a position brought in - pasted, or
-// finished setting up - at `ply` moves in, and the game a pasted PGN's tags
-// describe.
+// finished setting up - at `ply` moves in, and for a pasted PGN its moves
+// with their variations and notes (`importedMoves`), the game its tags
+// describe and the clock its moves' times give.
 export type AnalysisSource =
   | { kind: 'new' }
   | { kind: 'setup'; fen?: string }
@@ -22,8 +25,10 @@ export type AnalysisSource =
       kind: 'import';
       startFen: string;
       uciMoves: string[];
+      importedMoves?: ImportedMove[];
       ply?: number;
       game?: ImportedGame;
+      clock?: ReviewClock;
     };
 
 export type AnalysisSourceState =
@@ -145,6 +150,7 @@ export function useAnalysisSource(
           start: {
             startFen: source.startFen,
             uciMoves: source.uciMoves,
+            importedMoves: source.importedMoves,
             initialPly: source.ply,
           },
           orientation: 'w',

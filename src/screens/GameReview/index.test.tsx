@@ -601,6 +601,25 @@ describe('GameReview', () => {
       expect(screen.getByTestId('cchess-summary')).toBeTruthy();
       expect(screen.queryByTestId('review-time')).toBeNull();
     });
+
+    it("shows where the time went, from the PGN's clock times", async () => {
+      const { screen } = await analyseImported(
+        {
+          ...IMPORTED,
+          // White's Ba6 in 4s, from 300s to 296s.
+          clock: {
+            initialMs: 300_000,
+            incrementMs: 0,
+            afterMs: [300_000, 300_000, 296_000, 290_000],
+          },
+        },
+        'cchess',
+      );
+
+      expect(screen.getByTestId('review-time')).toHaveTextContent(
+        /Ba6\?\? came in 4s/,
+      );
+    });
   });
 
   describe('in the cchess style', () => {

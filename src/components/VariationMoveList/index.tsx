@@ -8,7 +8,8 @@ import {
 } from 'react-native';
 
 import { MoveListToken } from '../../domain/analysisTree';
-import { makeStyles } from '../../theme';
+import { GLYPH_CLASSES } from '../../domain/moveNotes';
+import { makeStyles, useTheme } from '../../theme';
 
 interface VariationMoveListProps {
   tokens: MoveListToken[];
@@ -20,8 +21,9 @@ interface VariationMoveListProps {
 
 // An analysis's moves as they read, wrapping like text: the main line, with
 // each variation in brackets after the move it's an alternative to, in
-// smaller type. The move on the board is marked, and kept in view as it
-// changes - stepping through, or a new move at the end.
+// smaller type, and a PGN's marks and comments - each mark in the colors of
+// the review's class of move it means. The move on the board is marked, and
+// kept in view as it changes - stepping through, or a new move at the end.
 const VariationMoveList: React.FC<VariationMoveListProps> = ({
   tokens,
   currentId,
@@ -29,6 +31,7 @@ const VariationMoveList: React.FC<VariationMoveListProps> = ({
   onLongPress,
 }) => {
   const styles = useStyles();
+  const { colors } = useTheme();
 
   const scroll = useRef<ScrollViewInstance>(null);
   const isEmpty = tokens.length === 0;
@@ -86,6 +89,18 @@ const VariationMoveList: React.FC<VariationMoveListProps> = ({
         <View style={styles.flow}>
           {tokens.map((token, index) => {
             const nested = token.depth > 0;
+            if (token.kind === 'comment') {
+              return (
+                <Text
+                  key={`comment-${token.nodeId}`}
+                  onPress={() => onSelect(token.nodeId)}
+                  style={[styles.comment, nested && styles.nestedComment]}
+                  testID={`analysis-comment-${token.nodeId}`}
+                >
+                  {token.text}
+                </Text>
+              );
+            }
             if (token.kind !== 'move') {
               return (
                 <Text
@@ -129,6 +144,21 @@ const VariationMoveList: React.FC<VariationMoveListProps> = ({
                     >{`${token.label} `}</Text>
                   )}
                   {token.san}
+                  {token.glyph && (
+                    <Text
+                      style={[
+                        styles.glyph,
+                        {
+                          color: isCurrent
+                            ? colors.textOnAccent
+                            : colors.moveClass[GLYPH_CLASSES[token.glyph]],
+                        },
+                      ]}
+                      testID={`analysis-glyph-${token.nodeId}`}
+                    >
+                      {token.glyph}
+                    </Text>
+                  )}
                 </Text>
               </Pressable>
             );
@@ -183,6 +213,19 @@ const useStyles = makeStyles((t) => ({
   nested: {
     fontSize: t.fontSize.md,
     color: t.colors.textSecondary,
+  },
+  glyph: {
+    fontWeight: t.fontWeight.bold,
+  },
+  comment: {
+    fontSize: t.fontSize.md,
+    fontStyle: 'italic',
+    color: t.colors.textMuted,
+    paddingHorizontal: t.spacing.xs,
+    paddingVertical: t.spacing.xs,
+  },
+  nestedComment: {
+    fontSize: t.fontSize.sm,
   },
   bracket: {
     fontSize: t.fontSize.lg,

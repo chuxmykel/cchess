@@ -1,6 +1,6 @@
 import { DEFAULT_POSITION } from 'chess.js';
 
-import { parseImport } from '../pgnImport';
+import { parseImport, pgnClock } from '../pgnImport';
 
 describe('parseImport', () => {
   it('takes a FEN as a position with no moves', () => {
@@ -119,6 +119,151 @@ describe('parseImport', () => {
     expect(parseImport('[Event "Nothing"]')).toEqual({
       ok: false,
       error: 'There are no moves in that PGN.',
+    });
+  });
+
+  describe("a PGN's annotations", () => {
+    it("brings in lichess's marks, comments, clock times and evals", () => {
+      const result = parseImport(`[Event "FIDE World Chess Championship Match"]
+
+1. e4 { [%eval 0.18] [%clk 1:59:56] } 1... e5 { [%eval 0.22] [%clk 1:59:54] }
+2. Nf3?! { [%eval -0.3] } { Inaccuracy. Nc3 was best. } { [%clk 1:59:49] }
+(2. Nc3 Nf6) 2... Nf6 { [%eval #-3] } 1/2-1/2`);
+
+      expect(result.ok && result.moves).toEqual([
+        {
+          uci: 'e2e4',
+          notes: { clockMs: 7_196_000, eval: { kind: 'cp', cp: 18 } },
+        },
+        {
+          uci: 'e7e5',
+          notes: { clockMs: 7_194_000, eval: { kind: 'cp', cp: 22 } },
+        },
+        {
+          uci: 'g1f3',
+          notes: {
+            glyph: '?!',
+            comment: 'Inaccuracy. Nc3 was best.',
+            clockMs: 7_189_000,
+            eval: { kind: 'cp', cp: -30 },
+          },
+          variations: [[{ uci: 'b1c3' }, { uci: 'g8f6' }]],
+        },
+        {
+          uci: 'g8f6',
+          notes: { eval: { kind: 'mate', moves: 3, winner: 'b' } },
+        },
+      ]);
+    });
+
+    it('reads variations within variations, each from the move it replaces', () => {
+      const result = parseImport(
+        '1. e4 e5 (1... c5 2. Nf3 (2. c3 d5) 2... d6) (1... e6) 2. Nf3 *',
+      );
+
+      expect(result.ok && result.uciMoves).toEqual(['e2e4', 'e7e5', 'g1f3']);
+      expect(result.ok && result.moves[1].variations).toEqual([
+        [
+          { uci: 'c7c5' },
+          {
+            uci: 'g1f3',
+            variations: [[{ uci: 'c2c3' }, { uci: 'd7d5' }]],
+          },
+          { uci: 'd7d6' },
+        ],
+        [{ uci: 'e7e6' }],
+      ]);
+    });
+
+    it("reads the PGN standard's numbered marks and comments before a move", () => {
+      const result = parseImport(
+        '1. e4 $1 e5 $4 ({a better try} 1... c5 $5) *',
+      );
+
+      expect(result.ok && result.moves).toEqual([
+        { uci: 'e2e4', notes: { glyph: '!' } },
+        {
+          uci: 'e7e5',
+          notes: { glyph: '??' },
+          variations: [
+            [{ uci: 'c7c5', notes: { glyph: '!?', comment: 'a better try' } }],
+          ],
+        },
+      ]);
+    });
+
+    it('cuts a variation short where it goes wrong, and keeps the game', () => {
+      const result = parseImport('1. e4 e5 (1... c5 2. Ke3 Nc6) 2. Nf3 *');
+
+      expect(result.ok && result.uciMoves).toEqual(['e2e4', 'e7e5', 'g1f3']);
+      expect(result.ok && result.moves[1].variations).toEqual([
+        [{ uci: 'c7c5' }],
+      ]);
+    });
+
+    it('turns down a main line that goes wrong', () => {
+      expect(parseImport('1. e4 e5 2. Ke3 Nc6 *')).toMatchObject({ ok: false });
+    });
+  });
+
+  describe("a PGN's clock", () => {
+    const timed = (...ms: number[]) =>
+      ms.map((clockMs, i) => ({ uci: `move${i}`, notes: { clockMs } }));
+
+    it('comes from its clock times and its TimeControl tag', () => {
+      const result = parseImport(`[TimeControl "300+3"]
+
+1. e4 { [%clk 0:05:00] } 1... e5 { [%clk 0:05:02] } 2. Nf3 { [%clk 0:04:58] } *`);
+
+      expect(result.ok && result.clock).toEqual({
+        initialMs: 300_000,
+        incrementMs: 3_000,
+        afterMs: [300_000, 302_000, 298_000],
+      });
+    });
+
+    it("takes a TimeControl tag's first period", () => {
+      expect(
+        pgnClock(timed(7_200_000, 7_190_000), [
+          { kind: 'movesInSeconds', moves: 40, seconds: 7200 },
+          { kind: 'increment', seconds: 1800, increment: 30 },
+        ]),
+      ).toEqual({
+        initialMs: 7_200_000,
+        incrementMs: 0,
+        afterMs: [7_200_000, 7_190_000],
+      });
+      expect(
+        pgnClock(timed(600_000), [{ kind: 'suddenDeath', seconds: 600 }]),
+      ).toMatchObject({ initialMs: 600_000, incrementMs: 0 });
+    });
+
+    it('starts from the first times, with no increment, for a tag it can not read', () => {
+      expect(
+        pgnClock(timed(7_196_000, 7_194_000, 7_189_000), "120'/40m + 30'/end"),
+      ).toEqual({
+        initialMs: 7_196_000,
+        incrementMs: 0,
+        afterMs: [7_196_000, 7_194_000, 7_189_000],
+      });
+      expect(pgnClock(timed(60_000), undefined)).toMatchObject({
+        initialMs: 60_000,
+      });
+    });
+
+    it('has none without a time for every move, nor for days or an hourglass', () => {
+      expect(
+        pgnClock([...timed(60_000), { uci: 'e7e5' }], undefined),
+      ).toBeNull();
+      expect(pgnClock([], undefined)).toBeNull();
+      expect(
+        pgnClock(timed(60_000), [
+          { kind: 'movesInSeconds', moves: 1, seconds: 259200 },
+        ]),
+      ).toBeNull();
+      expect(
+        pgnClock(timed(60_000), [{ kind: 'hourglass', seconds: 180 }]),
+      ).toBeNull();
     });
   });
 });

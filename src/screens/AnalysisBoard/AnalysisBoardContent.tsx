@@ -12,11 +12,12 @@ import EngineLines, {
 import EvalBar, { EVAL_BAR_THICKNESS } from '../../components/EvalBar';
 import FriendPickerSheet from '../../components/FriendPickerSheet';
 import GameToolbar from '../../components/GameToolbar';
+import PgnClocks from '../../components/PgnClocks';
 import Toast from '../../components/Toast';
 import { THREAT_DEPTH } from '../../constants/analysis';
 import { useAnalysisSettingsContext } from '../../context/AnalysisSettingsContext';
 import { useEngine } from '../../context/EngineContext';
-import { uciToMoveSpec } from '../../domain/analysisTree';
+import { clocksAt, uciToMoveSpec } from '../../domain/analysisTree';
 import { finalScore } from '../../domain/evalScore';
 import { nullMoveFen } from '../../domain/threat';
 import { AnalysisStart } from '../../hooks/useAnalysisTree';
@@ -51,6 +52,9 @@ interface AnalysisBoardContentProps {
   /** The game's review - for a game brought in to review, as a PGN
    * pasted. Its button takes Flip board's place, which goes in the menu. */
   onReview?: () => void;
+  /** The players a pasted PGN names, by its clocks - null where it
+   * doesn't. */
+  playerNames?: Record<Color, string | null>;
 }
 
 // An analysis: a board either side can move on, the engine's view of the
@@ -67,6 +71,7 @@ const AnalysisBoardContent: React.FC<AnalysisBoardContentProps> = ({
   explorerLine,
   onExplorerLineTaken,
   onReview,
+  playerNames,
 }) => {
   const styles = useStyles();
   const { colors } = useTheme();
@@ -86,6 +91,8 @@ const AnalysisBoardContent: React.FC<AnalysisBoardContentProps> = ({
     toast.show,
   );
   const over = useMemo(() => finalScore(fen), [fen]);
+  const { tree, current } = analysis;
+  const clocks = useMemo(() => clocksAt(tree, current.id), [tree, current.id]);
   // Searching only while it's seen: not behind another screen, nor with the
   // app in the background.
   const isFocused = useIsFocused();
@@ -146,7 +153,13 @@ const AnalysisBoardContent: React.FC<AnalysisBoardContentProps> = ({
   const boardWidth = isBarBeside ? width - EVAL_BAR_THICKNESS : width;
   const evalBar = (
     <EvalBar
-      score={over ?? (best.stale ? null : best.lines[0]?.score) ?? null}
+      // A pasted PGN's eval until the engine has its own.
+      score={
+        over ??
+        (best.stale ? null : best.lines[0]?.score) ??
+        current.notes?.eval ??
+        null
+      }
       direction={isBarBeside ? 'vertical' : 'horizontal'}
       orientation={orientation}
     />
@@ -230,7 +243,20 @@ const AnalysisBoardContent: React.FC<AnalysisBoardContentProps> = ({
       }
       left={evalBarAt === 'left' && evalBar}
       right={evalBarAt === 'right' && evalBar}
-      below={evalBarAt === 'bottom' && evalBar}
+      below={
+        <>
+          {evalBarAt === 'bottom' && evalBar}
+          {clocks && (
+            <PgnClocks
+              clocks={clocks}
+              names={{
+                w: playerNames?.w ?? 'White',
+                b: playerNames?.b ?? 'Black',
+              }}
+            />
+          )}
+        </>
+      }
       toolbar={
         <GameToolbar
           onOpenMenu={() => setIsMenuOpen(true)}

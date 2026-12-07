@@ -27,7 +27,8 @@ appId: ${APP_ID}
       - tapOn:
           id: ${FIELD}
           point: "95%,90%"
-      - eraseText: 60
+      # As long as a pasted PGN: all of it, so the retry isn't added on.
+      - eraseText: 250
       - inputText: ${INPUT}
       - extendedWaitUntil:
           visible:
