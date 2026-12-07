@@ -20,7 +20,11 @@ import PlayerBarsFrame, {
 import PromotionMenu from '../../components/PromotionMenu';
 import { useAuthSession } from '../../context/AuthSessionContext';
 import { ChessGameContext } from '../../context/ChessGameContext';
-import { EngineLevel, SavedEngineGame } from '../../domain/engineGame';
+import {
+  EngineLevel,
+  resultOutcome,
+  SavedEngineGame,
+} from '../../domain/engineGame';
 import { capturedMaterial } from '../../domain/material';
 import { defeatedColor } from '../../domain/players';
 import { useBoardOrientation } from '../../hooks/useBoardOrientation';
@@ -102,13 +106,7 @@ const EngineGameContent: React.FC<EngineGameContentProps> = ({
     white: playerColor === 'w' ? me : stockfish,
     black: playerColor === 'w' ? stockfish : me,
   };
-  const outcome = !result
-    ? null
-    : result.winner === null
-      ? ('draw' as const)
-      : result.winner === 'w'
-        ? ('white' as const)
-        : ('black' as const);
+  const outcome = resultOutcome(result);
 
   const showsResult = isOver && moveNavigation.isLive && !isResultDismissed;
   const playerBarProps: SharedPlayerBarProps = {

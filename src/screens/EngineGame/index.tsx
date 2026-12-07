@@ -3,23 +3,11 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
-import { SavedEngineGame, startingClock } from '../../domain/engineGame';
-import { otherColor } from '../../domain/players';
+import { rematchOf } from '../../domain/engineGame';
 import { HomeStackParamList } from '../HomeStack/types';
 import EngineGameContent from './EngineGameContent';
 
 type EngineGameProps = NativeStackScreenProps<HomeStackParamList, 'EngineGame'>;
-
-// The next game with the same settings, the colors swapped.
-function rematchOf(game: SavedEngineGame): SavedEngineGame {
-  const { settings } = game;
-  return {
-    settings: { ...settings, color: otherColor(settings.color) },
-    moves: [],
-    clockMs: settings.clock ? startingClock(settings.clock) : null,
-    result: null,
-  };
-}
 
 // A game against Stockfish on the device. A rematch plays in place, as a
 // game of its own.

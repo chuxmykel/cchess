@@ -19,8 +19,9 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
     levels (Skill Level, a search depth - what sets the strength, the same
     on any device - and level 1's chance of a random move; each with the
     Elo it was measured at, `features.md`'s Play Stockfish), the setup and
-    `newEngineGame` from it, results, the clock after a move, how many
-    moves a takeback removes, and `randomLegalMove`.
+    `newEngineGame` from it, `rematchOf` (the colors swapped), results and
+    `resultOutcome` (in the board's terms), the clock after a move, how
+    many moves a takeback removes, and `randomLegalMove`.
   - `castlingSquares.ts` - castling rook from/to squares.
   - `kingInDanger.ts` - `kingInDanger(fen, defeated)`: the king a board
     marks in danger - the side that lost the game, however it lost,

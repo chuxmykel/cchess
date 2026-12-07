@@ -102,6 +102,15 @@ export function newEngineGame(
   };
 }
 
+// The next game with the same settings, the colors swapped.
+export function rematchOf(game: SavedEngineGame): SavedEngineGame {
+  const { color, ...settings } = game.settings;
+  return newEngineGame({
+    ...settings,
+    colorChoice: color === 'w' ? 'black' : 'white',
+  });
+}
+
 export type EngineGameEndReason = BoardEndReason | 'resignation' | 'timeout';
 
 export type EngineGameResult = {
@@ -130,6 +139,15 @@ export function boardResult(
     winner: reason === 'checkmate' ? otherColor(turn) : null,
     reason,
   };
+}
+
+// The result in the terms the board and the game-over card use.
+export function resultOutcome(
+  result: EngineGameResult | null,
+): 'white' | 'black' | 'draw' | null {
+  if (!result) return null;
+  if (result.winner === null) return 'draw';
+  return result.winner === 'w' ? 'white' : 'black';
 }
 
 export function startingClock(clock: EngineClock): Record<Color, number> {

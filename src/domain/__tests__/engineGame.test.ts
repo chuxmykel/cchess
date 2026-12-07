@@ -3,6 +3,8 @@ import {
   DEFAULT_ENGINE_GAME_SETUP,
   newEngineGame,
   randomLegalMove,
+  rematchOf,
+  resultOutcome,
   clockAfterMove,
   ENGINE_LEVELS,
   engineLevel,
@@ -128,6 +130,36 @@ describe('engineGame', () => {
         clock: { initialSeconds: 300, incrementSeconds: 0 },
       });
       expect(game.clockMs).toEqual({ w: 300_000, b: 300_000 });
+    });
+  });
+
+  describe('a rematch', () => {
+    it('swaps the colors and starts again with the same settings', () => {
+      const clock = { initialSeconds: 300, incrementSeconds: 3 };
+      const game = newEngineGame({
+        ...DEFAULT_ENGINE_GAME_SETUP,
+        level: 7,
+        colorChoice: 'white',
+        clock,
+      });
+      game.moves = ['e2e4'];
+      game.clockMs = { w: 290_000, b: 300_000 };
+
+      expect(rematchOf(game)).toEqual({
+        settings: { ...game.settings, color: 'b' },
+        moves: [],
+        clockMs: startingClock(clock),
+        result: null,
+      });
+    });
+  });
+
+  describe("a result in the board's terms", () => {
+    it('names the winning side, or a draw', () => {
+      expect(resultOutcome(null)).toBeNull();
+      expect(resultOutcome({ winner: 'w', reason: 'checkmate' })).toBe('white');
+      expect(resultOutcome({ winner: 'b', reason: 'timeout' })).toBe('black');
+      expect(resultOutcome({ winner: null, reason: 'stalemate' })).toBe('draw');
     });
   });
 
