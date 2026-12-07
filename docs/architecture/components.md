@@ -41,11 +41,17 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
 
 - **`src/components/`** (everything else) - also purely presentational,
   consuming hooks/context the same way: in-game UI (`GameHeader`,
-  `MoveList`, `GameToolbar` (with the chat button's unread badge;
+  `MoveList`, `GameToolbar` (with the chat button's unread badge, and -
+  for a game against Stockfish - takeback and hint buttons;
   each button held shows what it does in a `ToolbarTooltip` above it,
   kept on screen, with a light haptic tap - all but ‹ ›, which repeat
   while held),
-  `BottomBar`, `GameClock`, `GameOverCard`, `GameResultIcon`,
+  `BottomBar`, `GameClock`, `GameOverCard` (an Analyse button when
+  given one), `EngineGameSheet` (a game against Stockfish set up: the
+  eight levels with their measured Elo, the color, a clock or Untimed,
+  takebacks and hints - or the game in progress carried on),
+  `EngineStatusNote` (under its board: the engine downloading, starting,
+  thinking, or failed with Try again), `GameResultIcon`,
   `GameTypeIcon`, `PlayerBar` (a square avatar - the opponent's online
   badge on its corner, and in a rematch series that side's points, "1.5",
   in a band across its bottom, the initials lifted clear of it - then the name, rating, clock, and under

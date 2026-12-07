@@ -185,4 +185,75 @@ describe('UciEngine', () => {
     expect(transport.sent).toContain('stop');
     expect(onUpdate).not.toHaveBeenCalled();
   });
+
+  describe('playing at a skill level', () => {
+    it('sets a weaker level for a search that asks for one', () => {
+      const { transport, engine } = readyEngine();
+      engine.analyse(
+        {
+          fen: DEFAULT_POSITION,
+          multiPv: 1,
+          limit: { depth: 3 },
+          skillLevel: 4,
+        },
+        jest.fn(),
+      );
+
+      expect(transport.sent.slice(0, 2)).toEqual([
+        'setoption name Skill Level value 4',
+        'setoption name MultiPV value 1',
+      ]);
+    });
+
+    it('puts full strength back for the next search that leaves it out', () => {
+      const { transport, engine } = readyEngine();
+      engine.analyse(
+        {
+          fen: DEFAULT_POSITION,
+          multiPv: 1,
+          limit: { depth: 3 },
+          skillLevel: 4,
+        },
+        jest.fn(),
+      );
+      transport.print('bestmove e2e4');
+      transport.sent.length = 0;
+
+      engine.analyse(
+        { fen: AFTER_E4, multiPv: 1, limit: { depth: 18 } },
+        jest.fn(),
+      );
+
+      expect(transport.sent[0]).toBe('setoption name Skill Level value 20');
+    });
+
+    it('sends the level only when it changes', () => {
+      const { transport, engine } = readyEngine();
+      engine.analyse(
+        { fen: DEFAULT_POSITION, multiPv: 1, limit: { depth: 18 } },
+        jest.fn(),
+      );
+
+      expect(transport.sent.join('\n')).not.toContain('Skill Level');
+    });
+
+    it('reports the move it chose when the search is done', () => {
+      const { transport, engine } = readyEngine();
+      const onUpdate = jest.fn();
+      engine.analyse(
+        {
+          fen: DEFAULT_POSITION,
+          multiPv: 1,
+          limit: { depth: 3 },
+          skillLevel: 4,
+        },
+        onUpdate,
+      );
+      transport.print('info depth 3 score cp 20 pv d2d4', 'bestmove d2d4');
+
+      expect(onUpdate).toHaveBeenLastCalledWith(
+        expect.objectContaining({ done: true, bestMove: 'd2d4' }),
+      );
+    });
+  });
 });

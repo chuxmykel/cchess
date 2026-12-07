@@ -6,7 +6,7 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
   `App.tsx` (root native-stack, inside a `GestureHandlerRootView` for
   the chart's gestures - the board brings its own, so it works wherever
   it's rendered, tests included) -> `HomeStack` (`HomeTabs`, `LiveGame`,
-  `DailyGame`, `DailyAnalysis`, `OpeningExplorer`, `GameNotes`, `Puzzle`,
+  `EngineGame`, `DailyGame`, `DailyAnalysis`, `OpeningExplorer`, `GameNotes`, `Puzzle`,
   `ConditionalMoves`, `DailyGamesList`, `DailyGameSettings`,
   `GameViewer`, `GameReview`, `ReviewSettings`, `AnalysisBoard`, `AnalysisSettings`, `UserProfile`, `Conversation`, `GamesList`,
   `RatingStats`, `UserFriends`, `FindFriends`, `SignIn`, `CreateAccount`,
@@ -62,8 +62,10 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
   plays the matched game in place, with no navigation in between - and
   "New opponent" puts it back to seeking. `LiveGame` is named for what
   it is today - a server-driven online game - not a generic "any game"
-  screen; a future local/offline game would get its own screen rather than
-  being folded into this one. Guests reach `SignIn`/`CreateAccount`
+  screen; a game against Stockfish on the device has its own,
+  `EngineGame` (over the tabs, from New Game's Play Stockfish sheet - New
+  game and Back return there; a rematch plays in place, the colors
+  swapped). Guests reach `SignIn`/`CreateAccount`
   from the prompt on Home, the Menu or Messages; both pop back on success. They're
   pushed over the tabs, so nobody can sign in or out mid-game -
   `LiveGame` covers the tabs and locks swipe-back - and Android's back -

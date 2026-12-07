@@ -3,6 +3,4 @@
 export const FEATURES = {
   /** The Puzzles tab: your missed tactics and lichess's pool. */
   puzzles: true,
-  /** New Game's "Play Stockfish": not built yet. */
-  playStockfish: false,
 } as const;

@@ -77,3 +77,24 @@ export type GameResult = 'win' | 'loss' | 'draw';
 
 // Where each of the side to move's pieces can go, by the square it's on.
 export type LegalTargets = Partial<Record<Square, Square[]>>;
+
+// Why a game ended on the board, without anyone resigning or running out of
+// time - the same words as the server's reasons.
+export type BoardEndReason =
+  | 'checkmate'
+  | 'stalemate'
+  | 'insufficient-material'
+  | 'threefold-repetition'
+  | 'fifty-move-rule';
+
+// A move a game has played, with the position it left.
+export type PlayedMoveRecord = {
+  from: Square;
+  to: Square;
+  piece: PieceSymbol;
+  color: Color;
+  san: string;
+  captured: PieceSymbol | null;
+  promotion: PieceSymbol | null;
+  fenAfter: string;
+};

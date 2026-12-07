@@ -5,7 +5,9 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
 - **`src/domain/`** - framework-agnostic chess logic.
   - `ChessEngine.ts` - a facade over chess.js: `attemptMove`, legal moves
     (one piece's, or `getLegalTargets` - every move of the side to move, by
-    the square it starts from), turn/check/game-over status. Returns a `MoveResult` discriminated union
+    the square it starts from), turn/check/game-over status, why a game
+    ended on the board (`getEndReason`), the moves played (`getUciMoves`,
+    and `getHistory` - each with the position it left) and `undo`. Returns a `MoveResult` discriminated union
     (`"illegal"` | `"needs-promotion-choice"` | `"ok"`) rather than throwing,
     so callers don't need try/catch to handle illegal moves or pending
     promotions.
@@ -13,6 +15,15 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
     etc. `AppliedMove` carries everything the UI needs to animate a move
     (capture square, castling rook from/to, en passant/promotion flags)
     without re-deriving it from the engine.
+  - `engineGame.ts` - a game against Stockfish on the device: the eight
+    levels (Skill Level, a search depth - what sets the strength, the same
+    on any device - and level 1's chance of a random move; each with the
+    Elo it was measured at, `features.md`'s Play Stockfish), the setup and
+    `newEngineGame` from it, `rematchOf` (the colors swapped), results and
+    `resultOutcome` (in the board's terms), the clock after a move - a
+    saved game keeps a reading after every move, so a takeback puts the
+    clock back too - how many moves a takeback removes, and
+    `randomLegalMove`.
   - `castlingSquares.ts` - castling rook from/to squares.
   - `kingInDanger.ts` - `kingInDanger(fen, defeated)`: the king a board
     marks in danger - the side that lost the game, however it lost,

@@ -1,3 +1,5 @@
+import { PieceSymbol, Square } from 'chess.js';
+
 import { ChessEngine } from '../ChessEngine';
 
 describe('ChessEngine', () => {
@@ -224,5 +226,91 @@ describe('ChessEngine', () => {
     expect(engine.isCheck()).toBe(true);
     expect(engine.isCheckmate()).toBe(true);
     expect(engine.isGameOver()).toBe(true);
+  });
+
+  describe('the end of a game, its history, and taking moves back', () => {
+    function play(engine: ChessEngine, ...moves: string[]) {
+      for (const uci of moves) {
+        engine.attemptMove(
+          uci.slice(0, 2) as Square,
+          uci.slice(2, 4) as Square,
+          (uci[4] as PieceSymbol | undefined) ?? undefined,
+        );
+      }
+    }
+
+    it('names checkmate, and nothing while the game goes on', () => {
+      const engine = new ChessEngine();
+      play(engine, 'f2f3', 'e7e5', 'g2g4');
+      expect(engine.getEndReason()).toBeNull();
+      play(engine, 'd8h4');
+      expect(engine.getEndReason()).toBe('checkmate');
+    });
+
+    it('names stalemate', () => {
+      expect(
+        new ChessEngine('7k/5Q2/6K1/8/8/8/8/8 b - - 0 1').getEndReason(),
+      ).toBe('stalemate');
+    });
+
+    it('names insufficient material', () => {
+      expect(
+        new ChessEngine('8/8/4k3/8/8/4K3/8/8 w - - 0 1').getEndReason(),
+      ).toBe('insufficient-material');
+    });
+
+    it('names threefold repetition, from the moves played', () => {
+      const engine = new ChessEngine();
+      play(
+        engine,
+        'g1f3',
+        'g8f6',
+        'f3g1',
+        'f6g8',
+        'g1f3',
+        'g8f6',
+        'f3g1',
+        'f6g8',
+      );
+      expect(engine.getEndReason()).toBe('threefold-repetition');
+    });
+
+    it('names the fifty-move rule', () => {
+      expect(
+        new ChessEngine('8/8/4k3/8/8/4K3/8/R7 w - - 100 80').getEndReason(),
+      ).toBe('fifty-move-rule');
+    });
+
+    it('keeps the moves played, in UCI and with the positions they left', () => {
+      const engine = new ChessEngine();
+      play(engine, 'e2e4', 'd7d5', 'e4d5');
+      expect(engine.getUciMoves()).toEqual(['e2e4', 'd7d5', 'e4d5']);
+      const history = engine.getHistory();
+      expect(history.map((move) => move.san)).toEqual(['e4', 'd5', 'exd5']);
+      expect(history[2]).toMatchObject({
+        from: 'e4',
+        to: 'd5',
+        color: 'w',
+        captured: 'p',
+        promotion: null,
+        fenAfter: engine.getFen(),
+      });
+    });
+
+    it('writes a promotion piece into its UCI move', () => {
+      const engine = new ChessEngine('8/P6k/8/8/8/8/8/K7 w - - 0 1');
+      play(engine, 'a7a8q');
+      expect(engine.getUciMoves()).toEqual(['a7a8q']);
+    });
+
+    it('takes moves back, and says when there are none', () => {
+      const engine = new ChessEngine();
+      play(engine, 'e2e4', 'e7e5');
+      expect(engine.undo()).toBe(true);
+      expect(engine.getUciMoves()).toEqual(['e2e4']);
+      expect(engine.getTurn()).toBe('b');
+      expect(engine.undo()).toBe(true);
+      expect(engine.undo()).toBe(false);
+    });
   });
 });

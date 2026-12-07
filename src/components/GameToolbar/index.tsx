@@ -41,6 +41,12 @@ interface GameToolbarProps {
   onFlip?: () => void;
   /** Leave out to hide the game review button. */
   onReview?: () => void;
+  /** Leave out to hide the takeback button. */
+  onTakeBack?: () => void;
+  canTakeBack?: boolean;
+  /** Leave out to hide the hint button. */
+  onHint?: () => void;
+  canHint?: boolean;
   moveSteps: MoveSteps;
 }
 
@@ -153,6 +159,10 @@ const GameToolbar: React.FC<GameToolbarProps> = ({
   onOpenExplorer,
   onFlip,
   onReview,
+  onTakeBack,
+  canTakeBack = false,
+  onHint,
+  canHint = false,
   moveSteps,
 }) => {
   const styles = useStyles();
@@ -182,6 +192,24 @@ const GameToolbar: React.FC<GameToolbarProps> = ({
           onPress={onOpenChat}
           badgeCount={unreadChatCount}
           testID="chat-button"
+        />
+      )}
+      {onTakeBack && (
+        <ToolbarButton
+          icon="undo-variant"
+          label="Take back"
+          onPress={onTakeBack}
+          disabled={!canTakeBack}
+          testID="takeback-button"
+        />
+      )}
+      {onHint && (
+        <ToolbarButton
+          icon="lightbulb-outline"
+          label="Hint"
+          onPress={onHint}
+          disabled={!canHint}
+          testID="hint-button"
         />
       )}
       {onAnalyse && (

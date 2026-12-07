@@ -81,4 +81,14 @@ describe('GameHeader', () => {
       '16 hours ago',
     );
   });
+
+  it('shows a title given in place of the time control', async () => {
+    const screen = await render(
+      <GameHeader title="Stockfish · Level 3" subtitle="Untimed" />,
+    );
+    expect(screen.getByTestId('game-header-title')).toHaveTextContent(
+      'Stockfish · Level 3',
+    );
+    expect(screen.queryByTestId('game-header-placeholder')).toBeNull();
+  });
 });

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { View, Text } from 'react-native';
 
 import Button from '../../components/Button';
+import EngineGameSheet from '../../components/EngineGameSheet';
 import GameSettings from '../../components/GameSettings';
 import TimeControlSelector from '../../components/TimeControlSelector';
 import Toast from '../../components/Toast';
@@ -11,8 +12,10 @@ import { DEFAULT_RATING_RANGE, Seek } from '../../constants/seek';
 import { DAILY_SEEK_FAILED_MESSAGE } from '../../constants/errorMessages';
 import { useSeekDailyGame } from '../../hooks/useSeekDailyGame';
 import { useLastTimeControl } from '../../hooks/useLastTimeControl';
+import { useEngineGameSetup } from '../../hooks/useEngineGameSetup';
+import { useRunAfterDismiss } from '../../hooks/useRunAfterDismiss';
+import { newEngineGame, SavedEngineGame } from '../../domain/engineGame';
 import { ColorChoice } from '../../network/socketEvents';
-import { FEATURES } from '../../constants/features';
 import { daysPerMove, isDailyTimeControl } from '../../constants/timeControls';
 import { makeStyles } from '../../theme';
 
@@ -37,6 +40,9 @@ const NewGame: React.FC<NewGameProps> = ({ navigation }) => {
   // casual one is kept for when it's casual again.
   const color: ColorChoice = rated ? 'random' : chosenColor;
   const seekDailyGame = useSeekDailyGame();
+  const stockfish = useEngineGameSetup();
+  const [isStockfishOpen, setIsStockfishOpen] = useState(false);
+  const { runAfterDismiss, handleDismiss } = useRunAfterDismiss();
   const [isSeekingDaily, setIsSeekingDaily] = useState(false);
 
   function startNewGame() {
@@ -80,8 +86,16 @@ const NewGame: React.FC<NewGameProps> = ({ navigation }) => {
     }
   }
 
-  function playStockfish() {
-    toast.show('Coming soon');
+  function openStockfish() {
+    stockfish.reload();
+    setIsStockfishOpen(true);
+  }
+
+  // Once the sheet has gone: on iOS a screen pushed while a modal is still
+  // going away doesn't show.
+  function startStockfishGame(game: SavedEngineGame) {
+    setIsStockfishOpen(false);
+    runAfterDismiss(() => navigation.navigate('EngineGame', { game }));
   }
 
   return (
@@ -121,18 +135,32 @@ const NewGame: React.FC<NewGameProps> = ({ navigation }) => {
             style={styles.secondaryButtonSpacing}
             testID="challenge-friend-button"
           />
-          {FEATURES.playStockfish && (
-            <Button
-              label="Play Stockfish"
-              onDisabledPress={playStockfish}
-              appearsDisabled
-              variant="outline"
-              icon="robot-outline"
-              testID="play-stockfish-button"
-            />
-          )}
+          <Button
+            label="Play Stockfish"
+            onPress={openStockfish}
+            variant="outline"
+            icon="robot-outline"
+            testID="play-stockfish-button"
+          />
         </View>
       </View>
+      <EngineGameSheet
+        visible={isStockfishOpen}
+        setup={stockfish.setup}
+        onChangeSetup={stockfish.changeSetup}
+        inProgress={
+          stockfish.savedGame && {
+            level: stockfish.savedGame.settings.level,
+            moveCount: Math.ceil(stockfish.savedGame.moves.length / 2),
+          }
+        }
+        onResume={() =>
+          stockfish.savedGame && startStockfishGame(stockfish.savedGame)
+        }
+        onPlay={() => startStockfishGame(newEngineGame(stockfish.setup))}
+        onClose={() => setIsStockfishOpen(false)}
+        onDismiss={handleDismiss}
+      />
       <Toast toasts={toast.toasts} />
     </View>
   );

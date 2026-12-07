@@ -211,4 +211,29 @@ describe('GameToolbar', () => {
       expect(Haptics.impactAsync).not.toHaveBeenCalled();
     });
   });
+
+  describe('takebacks and hints', () => {
+    it('shows them only when given, each as its game allows', async () => {
+      const onTakeBack = jest.fn();
+      const onHint = jest.fn();
+      const screen = await renderToolbar({
+        onTakeBack,
+        canTakeBack: true,
+        onHint,
+        canHint: false,
+      }).screenPromise;
+
+      await fireEvent.press(screen.getByTestId('takeback-button'));
+      expect(onTakeBack).toHaveBeenCalled();
+      expect(
+        screen.getByTestId('hint-button').props.accessibilityState.disabled,
+      ).toBe(true);
+    });
+
+    it('leaves them out of an online game', async () => {
+      const screen = await renderToolbar().screenPromise;
+      expect(screen.queryByTestId('takeback-button')).toBeNull();
+      expect(screen.queryByTestId('hint-button')).toBeNull();
+    });
+  });
 });

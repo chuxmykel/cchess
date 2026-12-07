@@ -17,6 +17,9 @@ export type AnalysisRequest = {
   // first, given both - or never, `infinite`, until it's stopped for another
   // position.
   limit: SearchLimit;
+  // Stockfish's Skill Level, 0-20: weaker below 20, for a game against it.
+  // Full strength when left out.
+  skillLevel?: number;
 };
 
 export type EngineLine = {
@@ -34,6 +37,8 @@ export type EngineUpdate = {
   lines: EngineLine[];
   // The search has finished: no more updates for this request.
   done: boolean;
+  // The move it chose, once done - null when there's none to play.
+  bestMove?: string | null;
 };
 
 export interface AnalysisEngine {

@@ -1,4 +1,4 @@
-# Features: Puzzles, Game review, Daily games
+# Features: Puzzles, Game review, Daily games, Play Stockfish
 
 Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which points here.
 
@@ -224,3 +224,48 @@ reviewActions.ts`: Best where another move was better, not for a book, forced or
     `ConditionalLinesList`; Confirm saves them all in place of those
     saved (`useConditionalMoves`' `save`, a PUT; refetched with each move
     of the game, and as the game's screen is focused again).
+- **Play Stockfish** - a game against Stockfish on the device, offline
+  once the engine's been downloaded, for guests too: unrated, no badges,
+  and no history - nothing goes to the server. New Game's Play Stockfish
+  opens `EngineGameSheet`: a level, the color (or Random), Untimed or a
+  clock (3+2, 5+0, 10+0, 15+10, 30+0), and whether takebacks and hints
+  are allowed - remembered for next time. `EngineGame` plays it
+  (`useEngineGame`): Stockfish's reply at the level's settings, after at
+  least a moment's pause; a hint is the full-strength engine's move, as
+  an arrow; a takeback returns to the player's turn before their last
+  move. The game is kept on the device after every move, so it carries on
+  after leaving it or closing the app (the sheet offers Continue), and is
+  forgotten once it ends; the clock doesn't run while it's put away. The
+  result card's Analyse opens the moves in the analysis board, and
+  Rematch plays again with the colors swapped.
+
+  The eight levels (`ENGINE_LEVELS`, `domain/engineGame.ts`) set
+  Stockfish's Skill Level and how deep it searches - a depth rather than a
+  time, so a level plays alike on any device; a one-second cap only
+  matters on one too slow to reach the depth. Level 1 plays a random move
+  5% of the time, below Stockfish's lowest Skill Level. Each shows the
+  Elo it was measured at, rounded to 50:
+
+  | Level | Skill | Depth | Elo  |
+  | ----- | ----- | ----- | ---- |
+  | 1     | 0     | 1     | 1050 |
+  | 2     | 3     | 1     | 1250 |
+  | 3     | 5     | 2     | 1450 |
+  | 4     | 8     | 3     | 1650 |
+  | 5     | 11    | 4     | 1750 |
+  | 6     | 13    | 5     | 1900 |
+  | 7     | 15    | 6     | 2050 |
+  | 8     | 17    | 7     | 2200 |
+
+  Measured on 2026-12-04 with the same build (Stockfish 19, lite,
+  single-threaded WASM, under Node): 660 games, 30 a pairing from 20
+  openings with the colors alternated - each level against the next, and
+  against Stockfish limited to UCI_Elo 1320, 1700, 2100 and 2500 at a
+  second a move - and every side's rating fitted to all of them
+  (Bradley-Terry), UCI_Elo 1320 held at 1320. The other three came out
+  at about 1620, 1800 and 1950: at a second a move Stockfish's scale is
+  squeezed against its labels, so these are ratings relative to its
+  1320, not its labels. 95% intervals, from resampling the games, are
+  about +/-100 to +/-150. They're engine-scale estimates against
+  Stockfish, not a human rating; re-measure when a level's settings
+  change.

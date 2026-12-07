@@ -55,16 +55,22 @@ export function useGameClock(
     setElapsedMs(0);
   }
 
-  // Restarted by each new server reading, counting from when it came in.
+  // Restarted by each new server reading, counting from when it came in -
+  // and stopped once the side to move has none left.
   useEffect(() => {
     if (!isActive) {
       return;
     }
     const startedAt = Date.now();
-    const interval = setInterval(
-      () => setElapsedMs(Date.now() - startedAt),
-      tickMs,
-    );
+    const runningMs =
+      serverClock.turn === 'w'
+        ? serverClock.whiteTimeMs
+        : serverClock.blackTimeMs;
+    const interval = setInterval(() => {
+      const elapsed = Date.now() - startedAt;
+      setElapsedMs(elapsed);
+      if (elapsed >= runningMs) clearInterval(interval);
+    }, tickMs);
     return () => clearInterval(interval);
   }, [isActive, serverClock, tickMs]);
 

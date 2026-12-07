@@ -10,11 +10,27 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
     decided - the opponent's, from the server - passes its promotion piece
     to `attemptMove` rather than asking; it also keeps `legalTargets`, every
     legal move of the side to move, and `movableColor`, whose pieces can be
-    picked up - the board's `movable`; what it returns is
+    picked up - the board's `movable`; `initialMoves` replays a game's
+    moves from its start, so its history counts - a threefold repetition,
+    the moves `takeBack` removes - and it returns the moves played
+    (`uciMoves`, `history`) and why the game ended (`endReason`); what it returns is
     the same object until the game changes, so a screen re-rendering for
     something else - the engine's lines - doesn't re-render the board).
     Selecting a piece by tap, and everything that animates the pieces, is
     the board library's (`src/lib/chessboard/`, below).
+  - A game against Stockfish on the device: `useEngineGame` (on top of
+    `useChessGame`, from a `SavedEngineGame`: the player's pieces on their
+    turn only, the engine's reply at the level's settings - at least
+    `MIN_REPLY_MS` after its turn began, so it never lands instantly - or,
+    at level 1, now and then a random move, settled once a position; the
+    clock, counting each turn from when it began here, so time away isn't
+    charged, and put back with the moves a takeback removes; a timeout,
+    checkmate and the draws by rule worked out from the game as it stands,
+    a resignation kept; takebacks and full-strength hints as the game's
+    settings allow, a hint shown only in the position it was found for;
+    the game saved after every change and forgotten once it ends - there's
+    no history) and `useEngineGameSetup` (New Game's sheet: the last
+    setup, kept as it changes, and the game to carry on).
   - Online-play orchestration, each wrapping the `network/` layer:
     `useAuthSessionLifecycle` (backs `AuthSessionContext`: on launch
     resumes the stored account via `/auth/refresh`, falling back to a new
@@ -82,7 +98,7 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
     last confirmed),
     `useGameClock` (client-side ticking
     between authoritative server clock updates; paused until both sides
-    have moved), `useFirstMoveCountdown` (seconds left to play the first
+    have moved, and stopped once the side to move has run out), `useFirstMoveCountdown` (seconds left to play the first
     move), and
     `useConnectionLatency`/`useConnectionStrengthIndicator` (the ack-ping
     round-trip sample and its bars/label derivation), `useMoveNavigation`

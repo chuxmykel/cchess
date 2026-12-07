@@ -34,6 +34,8 @@ interface GameOverCardProps {
   onDismiss?: () => void;
   /** Shows a Game review button, for the game's review. */
   onReview?: () => void;
+  /** Shows an Analyse button, for the game in the analysis board. */
+  onAnalyse?: () => void;
 }
 
 const WINNER_LABELS = { white: 'White won', black: 'Black won' } as const;
@@ -100,6 +102,7 @@ const GameOverCard: React.FC<GameOverCardProps> = ({
   rematch,
   onDismiss,
   onReview,
+  onAnalyse,
 }) => {
   const styles = useStyles();
   const { colors } = useTheme();
@@ -162,6 +165,16 @@ const GameOverCard: React.FC<GameOverCardProps> = ({
           variant="outline"
           style={styles.newOpponentButton}
           testID="review-button"
+        />
+      )}
+      {onAnalyse && (
+        <Button
+          label="Analyse"
+          icon="head-cog-outline"
+          onPress={onAnalyse}
+          variant="outline"
+          style={styles.newOpponentButton}
+          testID="analyse-button"
         />
       )}
     </View>
