@@ -126,6 +126,22 @@ describe('useEngineGame', () => {
     expect(result.current.board.movableColor).toBe('w');
   });
 
+  it('counts a repetition from before the game was carried on', async () => {
+    const saved = newGame({
+      moves: ['g1f3', 'g8f6', 'f3g1', 'f6g8', 'g1f3', 'g8f6', 'f3g1'],
+    });
+    saved.settings = { ...saved.settings, color: 'b' };
+    const { result } = await renderGame(saved);
+
+    await act(() => {
+      result.current.board.attemptMove('f6', 'g8');
+    });
+    expect(result.current.result).toEqual({
+      winner: null,
+      reason: 'threefold-repetition',
+    });
+  });
+
   it('keeps the game after every move', async () => {
     const { result, engine } = await renderGame(newGame());
     await act(() => {
@@ -146,6 +162,21 @@ describe('useEngineGame', () => {
 
       expect(result.current.canTakeBack).toBe(true);
       await act(() => result.current.takeBack());
+      expect(result.current.board.uciMoves).toEqual([]);
+    });
+
+    it('takes back the move alone while the engine thinks, and drops its reply', async () => {
+      const { result, engine } = await renderGame(newGame());
+      await act(() => {
+        result.current.board.attemptMove('e2', 'e4');
+      });
+      expect(result.current.isThinking).toBe(true);
+
+      await act(() => result.current.takeBack());
+      expect(result.current.board.uciMoves).toEqual([]);
+      expect(engine.stopped).toBeGreaterThan(0);
+
+      await engineReplies(engine, 'e7e5');
       expect(result.current.board.uciMoves).toEqual([]);
     });
 
