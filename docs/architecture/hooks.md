@@ -96,7 +96,7 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
     last confirmed),
     `useGameClock` (client-side ticking
     between authoritative server clock updates; paused until both sides
-    have moved), `useFirstMoveCountdown` (seconds left to play the first
+    have moved, and stopped once the side to move has run out), `useFirstMoveCountdown` (seconds left to play the first
     move), and
     `useConnectionLatency`/`useConnectionStrengthIndicator` (the ack-ping
     round-trip sample and its bars/label derivation), `useMoveNavigation`

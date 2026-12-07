@@ -126,4 +126,21 @@ describe('useGameClock', () => {
 
     expect(result.current.whiteMs).toBe(0);
   });
+
+  it('stops ticking once the side to move runs out', async () => {
+    let renders = 0;
+    await renderHook(() => {
+      renders += 1;
+      return useGameClock(ALMOST_FLAGGED_WHITE_MS, INITIAL_BLACK_MS, 'w', true);
+    });
+    await act(() => {
+      jest.advanceTimersByTime(ONE_SECOND_MS);
+    });
+    const rendersAtZero = renders;
+
+    await act(() => {
+      jest.advanceTimersByTime(FIVE_SECONDS_MS);
+    });
+    expect(renders).toBe(rendersAtZero);
+  });
 });
