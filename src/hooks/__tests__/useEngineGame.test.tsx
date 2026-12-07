@@ -182,6 +182,32 @@ describe('useEngineGame', () => {
       expect(result.current.hint).toEqual({ from: 'g1', to: 'f3' });
     });
 
+    it('drops the hint once the position or the game moves on', async () => {
+      const { result, engine } = await renderGame(newGame());
+      await act(() => result.current.showHint());
+      await act(() => engine.report({ done: true, bestMove: 'g1f3' }));
+
+      await act(() => {
+        result.current.board.attemptMove('e2', 'e4');
+      });
+      expect(result.current.hint).toBeNull();
+
+      await engineReplies(engine, 'e7e5');
+      await act(() => result.current.showHint());
+      await act(() => engine.report({ done: true, bestMove: 'g1f3' }));
+      expect(result.current.hint).not.toBeNull();
+      await act(() => result.current.resign());
+      expect(result.current.hint).toBeNull();
+    });
+
+    it('stops looking for one when the game is left', async () => {
+      const { result, engine, unmount } = await renderGame(newGame());
+      await act(() => result.current.showHint());
+
+      await unmount();
+      expect(engine.stopped).toBe(1);
+    });
+
     it('offers none when the game was set up without them', async () => {
       const saved = newGame();
       saved.settings = { ...saved.settings, hints: false };

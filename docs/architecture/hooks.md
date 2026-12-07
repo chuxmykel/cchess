@@ -24,12 +24,13 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
     `MIN_REPLY_MS` after its turn began, so it never lands instantly - or,
     at level 1, now and then a random move; the clock, counting each turn
     from when it began here, so time away isn't charged, and put back with
-    the moves a takeback removes; a timeout,
-    checkmate and the draws by rule worked out from the game as it stands,
-    a resignation kept; takebacks and full-strength hints as the game's
-    settings allow; the game saved after every change and forgotten once
-    it ends - there's no history) and `useEngineGameSetup` (New Game's
-    sheet: the last setup, kept as it changes, and the game to carry on).
+    the moves a takeback removes; a timeout, checkmate and the draws by
+    rule worked out from the game as it stands, a resignation kept;
+    takebacks and full-strength hints as the game's settings allow, a hint
+    shown only in the position it was found for; the game saved after
+    every change and forgotten once it ends - there's no history) and
+    `useEngineGameSetup` (New Game's sheet: the last setup, kept as it
+    changes, and the game to carry on).
   - Online-play orchestration, each wrapping the `network/` layer:
     `useAuthSessionLifecycle` (backs `AuthSessionContext`: on launch
     resumes the stored account via `/auth/refresh`, falling back to a new

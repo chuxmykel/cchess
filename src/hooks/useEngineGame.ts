@@ -24,6 +24,8 @@ export const MIN_REPLY_MS = 600;
 const HINT_LIMIT = { depth: 18, movetimeMs: 1000 };
 
 export type Hint = { from: Square; to: Square };
+// A hint holds for the position it was found in, and no other.
+type FoundHint = Hint & { fen: string };
 
 function splitUci(uci: string) {
   return {
@@ -53,7 +55,7 @@ export function useEngineGame(saved: SavedEngineGame) {
   );
   const [clocks, setClocks] = useState(saved.clocks);
   const clockMs = clocks?.at(-1) ?? null;
-  const [hint, setHint] = useState<Hint | null>(null);
+  const [foundHint, setFoundHint] = useState<FoundHint | null>(null);
   // The clock counts from when this turn began - here, or when the game was
   // opened again: time away from it isn't charged.
   const turnStartedAt = useRef(0);
@@ -78,7 +80,6 @@ export function useEngineGame(saved: SavedEngineGame) {
         );
       }
       turnStartedAt.current = now;
-      setHint(null);
     },
     [settings.clock],
   );
@@ -164,21 +165,30 @@ export function useEngineGame(saved: SavedEngineGame) {
     takeBackMoves(plies);
     setClocks((readings) => readings?.slice(0, -plies) ?? readings);
     turnStartedAt.current = Date.now();
-    setHint(null);
   }, [canTakeBack, takeBackMoves, uciMoves.length, playerColor, game.turn]);
 
   const canHint =
     settings.hints && !isOver && game.turn === playerColor && engine !== null;
+  const stopHintSearch = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopHintSearch.current?.(), []);
   const showHint = useCallback(() => {
     if (!canHint || !engine) return;
     const fen = game.fen;
-    engine.analyse({ fen, multiPv: 1, limit: HINT_LIMIT }, (update) => {
-      if (update.done && update.bestMove && update.fen === fen) {
-        const { from, to } = splitUci(update.bestMove);
-        setHint({ from, to });
-      }
-    });
+    stopHintSearch.current?.();
+    stopHintSearch.current = engine.analyse(
+      { fen, multiPv: 1, limit: HINT_LIMIT },
+      (update) => {
+        if (update.done && update.bestMove && update.fen === fen) {
+          const { from, to } = splitUci(update.bestMove);
+          setFoundHint({ fen, from, to });
+        }
+      },
+    );
   }, [canHint, engine, game.fen]);
+  const hint: Hint | null =
+    foundHint && !isOver && foundHint.fen === game.fen
+      ? { from: foundHint.from, to: foundHint.to }
+      : null;
 
   const resign = useCallback(() => {
     if (!isOver) setResignation({ winner: engineColor, reason: 'resignation' });
