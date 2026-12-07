@@ -63,7 +63,8 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
       the line it continues, any others variations, and its `notes` what
       a PGN brought in said of its move. `addMove` goes to a move already
       there rather than adding it twice; plus `treeFromMoves`,
-      `treeFromImport` (a PGN's moves, variations and notes), `pathTo`,
+      `treeFromImport` (a PGN's moves, variations and notes), `clocksAt`
+      (each side's time at a position, from a PGN's clock times), `pathTo`,
       `lineThrough`, `promoteVariation`, `deleteFrom`, and
       `toMoveListTokens` - the move list as it reads, variations in
       brackets after the move they replace, a PGN's mark with its move
@@ -83,8 +84,11 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
       and for a PGN, read by `@mliebelt/pgn-parser` and each move played
       by chess.js: its `moves` (`ImportedMove`s, each with its variations
       and notes; a variation that goes wrong is cut short there, a main
-      line that does can't be read), and its `game` (`ImportedGame`): the
-      players' names and Elo and the result, from its tags.
+      line that does can't be read), its `game` (`ImportedGame`): the
+      players' names and Elo and the result, from its tags, and its
+      `clock` (`pgnClock`): a `ReviewClock` from its moves' clock times and
+      its TimeControl tag's first period - from the first times, with no
+      increment, when the tag can't be read.
     - `moveNotes.ts` - `MoveNotes`, what a PGN says of a move: its mark
       (`glyphOf` its NAGs), a comment, the clock after it and an eval,
       from lichess's `[%clk]` and `[%eval]` (`parseClock`, `parseEval`,

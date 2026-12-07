@@ -3,6 +3,7 @@ import { DEFAULT_POSITION } from 'chess.js';
 import {
   AnalysisTree,
   addMove,
+  clocksAt,
   createTree,
   deleteFrom,
   keepOnlyChild,
@@ -12,6 +13,7 @@ import {
   toMoveListTokens,
   treeFromImport,
   treeFromMoves,
+  uciToMoveSpec,
 } from '../analysisTree';
 
 // Plays moves one after another from a position, by their UCI.
@@ -261,6 +263,31 @@ describe('analysisTree', () => {
     it('keeps what the PGN said of each move', () => {
       expect(tree.nodes[line[0]].notes).toEqual({ clockMs: 60_000 });
       expect(tree.nodes[line[3]].notes).toBeUndefined();
+    });
+  });
+
+  describe("a PGN's clocks at a position", () => {
+    const { tree, line } = treeFromImport(DEFAULT_POSITION, [
+      { uci: 'e2e4', notes: { clockMs: 60_000 } },
+      {
+        uci: 'e7e5',
+        notes: { clockMs: 59_000 },
+        variations: [[{ uci: 'c7c5' }]],
+      },
+      { uci: 'g1f3', notes: { clockMs: 55_000 } },
+    ]);
+
+    it("are the mover's after its move, and the other side's before", () => {
+      expect(clocksAt(tree, line[2])).toEqual({ w: 55_000, b: 59_000 });
+      expect(clocksAt(tree, line[0])).toEqual({ w: 60_000, b: null });
+    });
+
+    it('are none at the start, or after a move with no time', () => {
+      expect(clocksAt(tree, tree.rootId)).toBeNull();
+      const variation = tree.nodes[tree.nodes[line[0]].children[1]];
+      expect(clocksAt(tree, variation.id)).toBeNull();
+      const played = addMove(tree, line[2], uciToMoveSpec('b8c6'))!;
+      expect(clocksAt(played.tree, played.nodeId)).toBeNull();
     });
   });
 });

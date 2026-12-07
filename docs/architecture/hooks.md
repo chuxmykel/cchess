@@ -154,8 +154,9 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
     `useImportedGameReview(imported, strength)` - the same for a game
     brought in (a pasted PGN), from its own start, analysed each time and
     kept nowhere, its players made from the PGN's tags; both give a
-    `ReviewedGame` (seed, players, result, and a live game's `clock` -
-    none for a daily game or a pasted PGN) rather than a snapshot. `useReviewStepper` - the summary, then Next playing every move on the
+    `ReviewedGame` (seed, players, result, and its `clock` - a live
+    game's, or a pasted PGN's from its clock times; none for a daily game)
+    rather than a snapshot. `useReviewStepper` - the summary, then Next playing every move on the
     board, a move every 0.17s, stopping at each key moment (tapped as they
     play, Skip, straight there) and then through the closing cards, which
     come after the last move; wherever ‹ ›, the move list or a scroll along

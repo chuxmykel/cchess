@@ -36,7 +36,8 @@ export type ReviewUnavailableReason =
 
 // The game a review is of, whether played here or brought in: its seed -
 // the game's id, or for one brought in, its moves - its players and result,
-// and a live game's clock (none for a daily game, or one brought in).
+// and its clock: a live game's, or one brought in with its clock times
+// (none for a daily game).
 export type ReviewedGame = {
   seed: string;
   white: GameUserSummary;
@@ -107,6 +108,8 @@ export type ImportedReview = {
   startFen: string;
   uciMoves: string[];
   game: ImportedGame;
+  // From its moves' clock times, when it had them.
+  clock?: ReviewClock;
 };
 
 type Loaded = {
@@ -412,7 +415,7 @@ export function useImportedGameReview(
   imported: ImportedReview,
   strength: ReviewStrength,
 ): GameReviewState {
-  const { startFen, uciMoves, game } = imported;
+  const { startFen, uciMoves, game, clock } = imported;
   const seed = importedReviewSeed(imported);
   const loaded = useMemo((): Loaded => {
     const chess = new Chess(startFen);
@@ -434,7 +437,7 @@ export function useImportedGameReview(
         white: importedPlayer(game.white, 'White'),
         black: importedPlayer(game.black, 'Black'),
         result: game.result,
-        clock: null,
+        clock: clock ?? null,
         badges: NO_BADGES,
       },
       startFen,
@@ -443,7 +446,7 @@ export function useImportedGameReview(
       ratings: { w: game.white.rating, b: game.black.rating },
       stored: null,
     };
-  }, [startFen, uciMoves, game, seed]);
+  }, [startFen, uciMoves, game, clock, seed]);
   const unavailable = uciMoves.length === 0 ? 'no-moves' : null;
   const analysis = useReviewAnalysis(
     seed,

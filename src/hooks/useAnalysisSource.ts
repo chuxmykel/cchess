@@ -5,6 +5,7 @@ import { useAuthSession } from '../context/AuthSessionContext';
 import { treeFromMoves, uciOf } from '../domain/analysisTree';
 import type { ImportedMove } from '../domain/moveNotes';
 import type { ImportedGame } from '../domain/pgnImport';
+import type { ReviewClock } from '../domain/review/time';
 import { colorPlayedBy } from '../domain/players';
 import { GameSnapshot, GameUserSummary } from '../network/socketEvents';
 import { getGame } from '../network/restClient';
@@ -14,8 +15,8 @@ import { AnalysisStart } from './useAnalysisTree';
 // (`fen` to start the editor from); a game played here, at `ply` moves in
 // (its end, left out); or moves and a position brought in - pasted, or
 // finished setting up - at `ply` moves in, and for a pasted PGN its moves
-// with their variations and notes (`importedMoves`) and the game its tags
-// describe.
+// with their variations and notes (`importedMoves`), the game its tags
+// describe and the clock its moves' times give.
 export type AnalysisSource =
   | { kind: 'new' }
   | { kind: 'setup'; fen?: string }
@@ -27,6 +28,7 @@ export type AnalysisSource =
       importedMoves?: ImportedMove[];
       ply?: number;
       game?: ImportedGame;
+      clock?: ReviewClock;
     };
 
 export type AnalysisSourceState =

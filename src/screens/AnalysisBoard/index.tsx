@@ -59,6 +59,7 @@ const AnalysisBoard: React.FC<AnalysisBoardProps> = ({ route, navigation }) => {
           startFen: source.startFen,
           uciMoves: source.uciMoves,
           game: source.game,
+          ...(source.clock && { clock: source.clock }),
         }
       : null;
 
@@ -133,6 +134,11 @@ const AnalysisBoard: React.FC<AnalysisBoardProps> = ({ route, navigation }) => {
         explorerLine={isFocused ? route.params.explorerLine : undefined}
         onExplorerLineTaken={() =>
           navigation.setParams({ explorerLine: undefined })
+        }
+        playerNames={
+          source.kind === 'import' && source.game
+            ? { w: source.game.white.name, b: source.game.black.name }
+            : undefined
         }
         onReview={
           reviewable

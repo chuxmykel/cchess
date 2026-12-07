@@ -10,6 +10,8 @@ import {
   parseEval,
 } from './moveNotes';
 
+import type { ReviewClock } from './review/time';
+
 export type { ImportedMove };
 
 // A side of a game brought in, as its PGN's tags name it - null where they
@@ -25,7 +27,7 @@ export type ImportedGame = {
 };
 
 // `moves`: a PGN's moves, its variations and notes too; `uciMoves`, the
-// main line alone.
+// main line alone; `clock`, its clock times, when every move has one.
 export type ImportResult =
   | {
       ok: true;
@@ -33,6 +35,7 @@ export type ImportResult =
       uciMoves: string[];
       moves?: ImportedMove[];
       game?: ImportedGame;
+      clock?: ReviewClock;
     }
   | { ok: false; error: string };
 
@@ -67,12 +70,64 @@ export function parseImport(text: string): ImportResult {
   if (moves.length < parsed.moves.length) {
     return { ok: false, error: UNREADABLE };
   }
+  const clock = pgnClock(moves, tags.TimeControl);
   return {
     ok: true,
     startFen,
     uciMoves: moves.map((move) => move.uci),
     moves,
     game: gameOf(tags),
+    ...(clock && { clock }),
+  };
+}
+
+type TimeControlPeriod = {
+  kind?: string;
+  moves?: number;
+  seconds?: number;
+  increment?: number;
+};
+
+// The clock a PGN's main line was played on, from its moves' clock times -
+// none unless every move has one - and its TimeControl tag, which the
+// parser reads into periods: "300+3", "600", "40/7200:1800+30" (the first
+// period's time and increment; the time a later one adds reads as a move
+// that took none). A tag it can't read - or none - leaves the start taken
+// from the first times, and no increment. A correspondence game's or an
+// hourglass's clock isn't one.
+export function pgnClock(
+  moves: ImportedMove[],
+  timeControl: unknown,
+): ReviewClock | null {
+  const afterMs = moves.map((move) => move.notes?.clockMs);
+  if (afterMs.length === 0 || afterMs.some((ms) => ms === undefined)) {
+    return null;
+  }
+  const period: TimeControlPeriod | null = Array.isArray(timeControl)
+    ? timeControl[0]
+    : null;
+  if (
+    period?.kind === 'hourglass' ||
+    (period?.kind === 'movesInSeconds' && period.moves === 1)
+  ) {
+    return null;
+  }
+  if (
+    (period?.kind === 'increment' ||
+      period?.kind === 'suddenDeath' ||
+      period?.kind === 'movesInSeconds') &&
+    period.seconds
+  ) {
+    return {
+      initialMs: period.seconds * 1000,
+      incrementMs: (period.increment ?? 0) * 1000,
+      afterMs,
+    };
+  }
+  return {
+    initialMs: Math.max(afterMs[0], afterMs[1] ?? 0),
+    incrementMs: 0,
+    afterMs,
   };
 }
 

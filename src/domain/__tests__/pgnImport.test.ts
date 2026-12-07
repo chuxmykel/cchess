@@ -1,6 +1,6 @@
 import { DEFAULT_POSITION } from 'chess.js';
 
-import { parseImport } from '../pgnImport';
+import { parseImport, pgnClock } from '../pgnImport';
 
 describe('parseImport', () => {
   it('takes a FEN as a position with no moves', () => {
@@ -203,6 +203,67 @@ describe('parseImport', () => {
 
     it('turns down a main line that goes wrong', () => {
       expect(parseImport('1. e4 e5 2. Ke3 Nc6 *')).toMatchObject({ ok: false });
+    });
+  });
+
+  describe("a PGN's clock", () => {
+    const timed = (...ms: number[]) =>
+      ms.map((clockMs, i) => ({ uci: `move${i}`, notes: { clockMs } }));
+
+    it('comes from its clock times and its TimeControl tag', () => {
+      const result = parseImport(`[TimeControl "300+3"]
+
+1. e4 { [%clk 0:05:00] } 1... e5 { [%clk 0:05:02] } 2. Nf3 { [%clk 0:04:58] } *`);
+
+      expect(result.ok && result.clock).toEqual({
+        initialMs: 300_000,
+        incrementMs: 3_000,
+        afterMs: [300_000, 302_000, 298_000],
+      });
+    });
+
+    it("takes a TimeControl tag's first period", () => {
+      expect(
+        pgnClock(timed(7_200_000, 7_190_000), [
+          { kind: 'movesInSeconds', moves: 40, seconds: 7200 },
+          { kind: 'increment', seconds: 1800, increment: 30 },
+        ]),
+      ).toEqual({
+        initialMs: 7_200_000,
+        incrementMs: 0,
+        afterMs: [7_200_000, 7_190_000],
+      });
+      expect(
+        pgnClock(timed(600_000), [{ kind: 'suddenDeath', seconds: 600 }]),
+      ).toMatchObject({ initialMs: 600_000, incrementMs: 0 });
+    });
+
+    it('starts from the first times, with no increment, for a tag it can not read', () => {
+      expect(
+        pgnClock(timed(7_196_000, 7_194_000, 7_189_000), "120'/40m + 30'/end"),
+      ).toEqual({
+        initialMs: 7_196_000,
+        incrementMs: 0,
+        afterMs: [7_196_000, 7_194_000, 7_189_000],
+      });
+      expect(pgnClock(timed(60_000), undefined)).toMatchObject({
+        initialMs: 60_000,
+      });
+    });
+
+    it('has none without a time for every move, nor for days or an hourglass', () => {
+      expect(
+        pgnClock([...timed(60_000), { uci: 'e7e5' }], undefined),
+      ).toBeNull();
+      expect(pgnClock([], undefined)).toBeNull();
+      expect(
+        pgnClock(timed(60_000), [
+          { kind: 'movesInSeconds', moves: 1, seconds: 259200 },
+        ]),
+      ).toBeNull();
+      expect(
+        pgnClock(timed(60_000), [{ kind: 'hourglass', seconds: 180 }]),
+      ).toBeNull();
     });
   });
 });

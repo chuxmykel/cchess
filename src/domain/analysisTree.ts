@@ -196,6 +196,28 @@ export function lineThrough(tree: AnalysisTree, id: string): string[] {
   return line;
 }
 
+// Each side's clock at a position, from a PGN's clock times: the time the
+// mover had left after the move that reached it, and the other side's after
+// its last move before. None where the move has no time of its own - one
+// played here, or a PGN's without - nor at the start.
+export function clocksAt(
+  tree: AnalysisTree,
+  id: string,
+): Record<Color, number | null> | null {
+  const node = tree.nodes[id];
+  if (!node?.move || node.notes?.clockMs === undefined) return null;
+  const clocks: Record<Color, number | null> = { w: null, b: null };
+  clocks[node.move.color] = node.notes.clockMs;
+  for (let at = node.parentId; at !== null; at = tree.nodes[at].parentId) {
+    const earlier = tree.nodes[at];
+    if (earlier.move && earlier.move.color !== node.move.color) {
+      clocks[earlier.move.color] = earlier.notes?.clockMs ?? null;
+      break;
+    }
+  }
+  return clocks;
+}
+
 // Moves the variation a position is in up a place among its siblings - into
 // the line it branched from, when it's the first.
 export function promoteVariation(tree: AnalysisTree, id: string): AnalysisTree {

@@ -14,7 +14,9 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
   text, variations bracketed in smaller type, a PGN's marks in the colors
   of the review's classes and its comments after their moves, scrolled to
   keep the current move in view; a tap goes there, a long
-  press opens Promote variation / Delete from here), `PositionEditor`
+  press opens Promote variation / Delete from here), `PgnClocks` (a
+  pasted game's clocks at the position on the analysis board, each by its
+  player's name), `PositionEditor`
   (`SetupBoard` tapped with a piece from the palette or the eraser - or,
   with the hand, its pieces dragged anywhere, off the board to take them
   away - the palette a row of each side's pieces, by its side of the
