@@ -51,7 +51,8 @@ export function useEngineGame(saved: SavedEngineGame) {
   const [resignation, setResignation] = useState<EngineGameResult | null>(
     saved.result,
   );
-  const [clockMs, setClockMs] = useState(saved.clockMs);
+  const [clocks, setClocks] = useState(saved.clocks);
+  const clockMs = clocks?.at(-1) ?? null;
   const [hint, setHint] = useState<Hint | null>(null);
   // The clock counts from when this turn began - here, or when the game was
   // opened again: time away from it isn't charged.
@@ -67,8 +68,13 @@ export function useEngineGame(saved: SavedEngineGame) {
       const timeControl = settings.clock;
       if (timeControl) {
         const elapsed = now - turnStartedAt.current;
-        setClockMs((clock) =>
-          clock ? clockAfterMove(clock, mover, elapsed, timeControl) : clock,
+        setClocks((readings) =>
+          readings
+            ? [
+                ...readings,
+                clockAfterMove(readings.at(-1), mover, elapsed, timeControl),
+              ]
+            : readings,
         );
       }
       turnStartedAt.current = now;
@@ -142,18 +148,21 @@ export function useEngineGame(saved: SavedEngineGame) {
     if (isOver) {
       clearEngineGame();
     } else {
-      saveEngineGame({ settings, moves: uciMoves, clockMs, result: null });
+      saveEngineGame({ settings, moves: uciMoves, clocks, result: null });
     }
-  }, [settings, uciMoves, clockMs, isOver]);
+  }, [settings, uciMoves, clocks, isOver]);
 
   const canTakeBack =
     settings.takebacks &&
     !isOver &&
     takebackPlies(uciMoves.length, playerColor, game.turn) > 0;
   const { takeBack: takeBackMoves } = game;
+  // The clock goes back with the moves, to how it stood before them.
   const takeBack = useCallback(() => {
     if (!canTakeBack) return;
-    takeBackMoves(takebackPlies(uciMoves.length, playerColor, game.turn));
+    const plies = takebackPlies(uciMoves.length, playerColor, game.turn);
+    takeBackMoves(plies);
+    setClocks((readings) => readings?.slice(0, -plies) ?? readings);
     turnStartedAt.current = Date.now();
     setHint(null);
   }, [canTakeBack, takeBackMoves, uciMoves.length, playerColor, game.turn]);

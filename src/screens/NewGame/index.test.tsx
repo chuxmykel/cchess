@@ -272,7 +272,7 @@ describe('NewGame', () => {
           hints: true,
         },
         moves: ['e2e4', 'e7e5'],
-        clockMs: null,
+        clocks: null,
         result: null,
       };
       await saveEngineGame(saved);

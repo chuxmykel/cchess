@@ -20,8 +20,10 @@ Part of the project's guide for Claude Code, moved out of `CLAUDE.md`, which poi
     on any device - and level 1's chance of a random move; each with the
     Elo it was measured at, `features.md`'s Play Stockfish), the setup and
     `newEngineGame` from it, `rematchOf` (the colors swapped), results and
-    `resultOutcome` (in the board's terms), the clock after a move, how
-    many moves a takeback removes, and `randomLegalMove`.
+    `resultOutcome` (in the board's terms), the clock after a move - a
+    saved game keeps a reading after every move, so a takeback puts the
+    clock back too - how many moves a takeback removes, and
+    `randomLegalMove`.
   - `castlingSquares.ts` - castling rook from/to squares.
   - `kingInDanger.ts` - `kingInDanger(fen, defeated)`: the king a board
     marks in danger - the side that lost the game, however it lost,

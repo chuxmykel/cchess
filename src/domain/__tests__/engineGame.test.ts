@@ -110,7 +110,7 @@ describe('engineGame', () => {
           hints: false,
         },
         moves: [],
-        clockMs: null,
+        clocks: null,
         result: null,
       });
     });
@@ -129,7 +129,7 @@ describe('engineGame', () => {
         ...DEFAULT_ENGINE_GAME_SETUP,
         clock: { initialSeconds: 300, incrementSeconds: 0 },
       });
-      expect(game.clockMs).toEqual({ w: 300_000, b: 300_000 });
+      expect(game.clocks).toEqual([{ w: 300_000, b: 300_000 }]);
     });
   });
 
@@ -143,12 +143,12 @@ describe('engineGame', () => {
         clock,
       });
       game.moves = ['e2e4'];
-      game.clockMs = { w: 290_000, b: 300_000 };
+      game.clocks = [startingClock(clock), { w: 290_000, b: 300_000 }];
 
       expect(rematchOf(game)).toEqual({
         settings: { ...game.settings, color: 'b' },
         moves: [],
-        clockMs: startingClock(clock),
+        clocks: [startingClock(clock)],
         result: null,
       });
     });

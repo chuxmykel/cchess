@@ -27,7 +27,7 @@ function newGame(
       ...settings,
     },
     moves: [],
-    clockMs: null,
+    clocks: null,
     result: null,
   };
 }

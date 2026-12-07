@@ -21,7 +21,7 @@ const GAME: SavedEngineGame = {
     hints: true,
   },
   moves: ['e2e4', 'c7c5'],
-  clockMs: null,
+  clocks: null,
   result: null,
 };
 

@@ -18,7 +18,7 @@ const GAME = {
     hints: true,
   },
   moves: ['e2e4'],
-  clockMs: null,
+  clocks: null,
   result: null,
 };
 

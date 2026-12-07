@@ -97,7 +97,7 @@ export function newEngineGame(
   return {
     settings: { ...rest, color },
     moves: [],
-    clockMs: setup.clock ? startingClock(setup.clock) : null,
+    clocks: setup.clock ? [startingClock(setup.clock)] : null,
     result: null,
   };
 }
@@ -124,8 +124,9 @@ export type SavedEngineGame = {
   settings: EngineGameSettings;
   // From the starting position, in UCI.
   moves: string[];
-  // Each side's time left, for a timed game - as of the last move.
-  clockMs: Record<Color, number> | null;
+  // Each side's time left, for a timed game: as it started, then after each
+  // move - one more than there are moves, so a takeback can restore it.
+  clocks: Record<Color, number>[] | null;
   result: EngineGameResult | null;
 };
 

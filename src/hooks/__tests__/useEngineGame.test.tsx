@@ -17,7 +17,7 @@ function newGame(overrides: Partial<SavedEngineGame> = {}): SavedEngineGame {
       hints: true,
     },
     moves: [],
-    clockMs: null,
+    clocks: null,
     result: null,
     ...overrides,
   };
@@ -41,6 +41,14 @@ async function renderGame(saved: SavedEngineGame) {
     ),
   });
   return { ...hook, engine };
+}
+
+const FIFTEEN_TEN = { initialSeconds: 900, incrementSeconds: 10 };
+
+function timedGame(clocks: SavedEngineGame['clocks'], moves: string[] = []) {
+  const saved = newGame({ moves, clocks });
+  saved.settings = { ...saved.settings, clock: FIFTEEN_TEN };
+  return saved;
 }
 
 // The engine's search ends with this move, and the pause before it passes.
@@ -130,6 +138,28 @@ describe('useEngineGame', () => {
       expect(result.current.board.uciMoves).toEqual([]);
     });
 
+    it('puts the clock back as it stood before the moves taken back', async () => {
+      const start = { w: 900_000, b: 900_000 };
+      const { result, engine } = await renderGame(timedGame([start]));
+      await act(() => jest.advanceTimersByTime(3_000));
+      await act(() => {
+        result.current.board.attemptMove('e2', 'e4');
+      });
+      await engineReplies(engine, 'e7e5');
+      // Each side's time spent, and its increment.
+      expect(result.current.clock).toEqual({
+        whiteMs: 907_000,
+        blackMs: 909_400,
+      });
+
+      await act(() => result.current.takeBack());
+      expect(result.current.clock).toEqual({
+        whiteMs: 900_000,
+        blackMs: 900_000,
+      });
+      expect((await loadEngineGame())?.clocks).toEqual([start]);
+    });
+
     it('allows none when the game was set up without them', async () => {
       const saved = newGame({ moves: ['e2e4', 'e7e5'] });
       saved.settings = { ...saved.settings, takebacks: false };
@@ -158,6 +188,32 @@ describe('useEngineGame', () => {
       const { result } = await renderGame(saved);
 
       expect(result.current.canHint).toBe(false);
+    });
+  });
+
+  describe('the clock', () => {
+    it('carries on a timed game from its last reading, time away not charged', async () => {
+      const readings = [
+        { w: 60_000, b: 60_000 },
+        { w: 55_000, b: 60_000 },
+        { w: 55_000, b: 52_000 },
+      ];
+      const { result } = await renderGame(
+        timedGame(readings, ['e2e4', 'e7e5']),
+      );
+      expect(result.current.clock).toEqual({
+        whiteMs: 55_000,
+        blackMs: 52_000,
+      });
+
+      await act(() => jest.advanceTimersByTime(2_000));
+      await act(() => {
+        result.current.board.attemptMove('g1', 'f3');
+      });
+      expect((await loadEngineGame())?.clocks).toEqual([
+        ...readings,
+        { w: 63_000, b: 52_000 },
+      ]);
     });
   });
 
@@ -191,9 +247,7 @@ describe('useEngineGame', () => {
     });
 
     it('ends when the player runs out of time', async () => {
-      const { result } = await renderGame(
-        newGame({ clockMs: { w: 1_000, b: 60_000 } }),
-      );
+      const { result } = await renderGame(timedGame([{ w: 1_000, b: 60_000 }]));
 
       await act(() => jest.advanceTimersByTime(1_200));
       expect(result.current.result).toEqual({ winner: 'b', reason: 'timeout' });
